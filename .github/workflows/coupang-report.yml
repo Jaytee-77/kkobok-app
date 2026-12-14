@@ -1,0 +1,26 @@
+name: 쿠팡 정산 리포트
+
+on:
+  schedule:
+    - cron: '17 7 * * *' # 매일 16:17 KST (15시 이후 확정 데이터)
+  workflow_dispatch:
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/actions/coupang-report.mjs
+        env:
+          COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
+          COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
+      - name: 리포트 보관 (90일, 저장소에는 커밋하지 않음)
+        uses: actions/upload-artifact@v4
+        with:
+          name: coupang-report
+          path: reports/
+          retention-days: 90
+          if-no-files-found: ignore

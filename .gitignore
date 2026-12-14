@@ -41,3 +41,10 @@ example
 # generated native folders
 /ios
 /android
+
+# 꼬복이: 정산 리포트·생성 피드·Firebase 설정은 저장소에 올리지 않음
+reports/
+feed/feed.json
+google-services.json
+GoogleService-Info.plist
+.env

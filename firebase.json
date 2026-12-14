@@ -1,0 +1,7 @@
+{
+  "react-native": {
+    "google_analytics_adid_collection_enabled": false,
+    "google_analytics_ssaid_collection_enabled": false,
+    "analytics_auto_collection_enabled": true
+  }
+}

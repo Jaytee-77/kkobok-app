@@ -1,56 +1,93 @@
-# Welcome to your Expo app 👋
+# 꼬복이 운세
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+매일 아침 등껍질 속 운세를 들고 오는 거북이 꼬복이. 가입이 없고 서버도 필요 없는 사주·운세 앱입니다.
 
-## Get started
+- 생일·이름·저장한 사람은 **폰에만** 저장돼요 (iOS Keychain / Android Keystore 기반 SecureStore).
+- 운세 계산, 알림 예약, 위젯 갱신은 모두 폰에서 처리해요.
+- 수익원은 AdMob 광고와 CPS(쿠팡 파트너스, 애드픽 쇼핑메이트)예요. CPS 상품은 GitHub Actions가 매일 만드는 정적 JSON으로 받아요.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## 바로 시작하기
 
 ```bash
-npm run reset-project
+npm install
+npm test            # 사주·운세 엔진 테스트
+npm run typecheck
+npm run lint
+npx expo start      # Expo Go 또는 웹에서 화면 확인
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Expo Go와 웹에서는 **광고, 위젯, Firebase 통계가 꺼진 상태**로 돌아가요. 광고 자리에는 점선 상자가 나오고, 보상형 광고는 바로 보상을 줘요. 이 기능들까지 확인하려면 개발 빌드를 만들어야 해요.
 
-### Other setup steps
+```bash
+npx expo run:android            # 로컬에 Android SDK가 있을 때
+# 또는
+npm i -g eas-cli && eas build --profile development --platform android
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## 출시 전에 채워야 할 것
 
-## Learn more
+| 항목 | 위치 | 지금 상태 |
+| --- | --- | --- |
+| AdMob 앱 ID | 환경변수 `ADMOB_ANDROID_APP_ID`, `ADMOB_IOS_APP_ID` (EAS Secret 권장) | 구글 테스트 ID |
+| AdMob 광고 단위 ID | `src/config.ts` › `ADMOB_UNITS` | `null` → 테스트 광고 |
+| Firebase 설정 파일 | 프로젝트 루트에 `google-services.json`, `GoogleService-Info.plist` | 없음 → 통계 꺼짐 (파일을 넣으면 자동으로 켜짐) |
+| 피드 주소 | `src/config.ts` › `FEED_URL` | `https://kkobok-feed.pages.dev/feed.json` |
+| 스토어 링크 | `src/config.ts` › `PLAY_STORE_URL`, `APP_STORE_URL` | 패키지명 기준 / 빈 자리 |
+| 문의 메일 | `src/config.ts` › `CONTACT_EMAIL` | `[문의 이메일]` |
+| 개인정보처리방침·이용약관 | `src/app/settings/privacy.tsx`, `terms.tsx` | 초안, `[대괄호]` 부분 채우기 + 전문가 검토 |
+| 패키지명 | `app.config.ts` › `com.kkobok.fortune` | 원하는 이름으로 바꾸기 |
 
-To learn more about developing your project with Expo, look at the following resources:
+Firebase 설정 파일은 `.gitignore`에 들어 있어요. EAS 빌드에서는 [파일 환경변수](https://docs.expo.dev/eas/environment-variables/)로 넣어 주세요. `firebase.json`에서 광고 ID(adid)와 SSAID 수집은 꺼 두었어요.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## CPS 피드와 정산 리포트 (GitHub Actions)
 
-## Join the community
+API 키는 **앱에 넣지 않고** 저장소 비밀 변수에만 둬요. Settings › Secrets and variables › Actions에 아래를 등록하세요.
 
-Join our community of developers creating universal apps.
+| 이름 | 용도 |
+| --- | --- |
+| `COUPANG_ACCESS_KEY`, `COUPANG_SECRET_KEY` | 쿠팡 파트너스 Open API |
+| `ADPICK_AFFID` | 애드픽 회원 코드 (쇼핑 피드) |
+| `ADPICK_FEED_URL` (선택) | 애드픽 피드 주소를 바꿀 때 |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | 피드를 Cloudflare Pages(`kkobok-feed` 프로젝트)에 올릴 때 |
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `.github/workflows/feed.yml`: 매일 05:07(KST)에 행운색별 상품을 모아 `feed/feed.json`을 만들고 Cloudflare Pages에 올려요. 검색어는 `scripts/actions/keywords.mjs`에서 바꿔요.
+- `.github/workflows/coupang-report.yml`: 매일 16:17에 최근 7일의 클릭·주문·취소·수익을 받아 워크플로 아티팩트로 90일 보관해요. 저장소에는 커밋하지 않아요. 앱 통계의 `shop_card_click`(위치별)과 비교해 정산을 확인하는 용도예요.
+- 애드픽 피드의 응답 필드 이름은 애드픽 가이드와 한 번 맞춰 보세요. `build-feed.mjs`가 흔한 이름은 모두 받아 주지만 실제 응답으로 확인이 필요해요.
+- 피드 형식 예시: `feed/feed.sample.json`
+
+## 구조
+
+```
+src/
+  app/                 화면 (expo-router)
+    (tabs)/            오늘 · 내 사주 · 사람들 · 설정
+    settings/          사주 계산 방식, 꾸미기, 데이터 옮기기, 지우기, 광고, 약관, 문의
+    onboarding.tsx     첫 등록 / 내 정보 수정
+    today.tsx          운세 자세히 (영역·시간대·행운·행운템·깊은 조언·한 줄 기록)
+    level-up.tsx       성장 축하 모달
+    share.tsx          공유 카드 (QR 초대 링크 포함)
+    invite.tsx         친구 초대
+    calendar.tsx       월간 운세 달력 (Lv.4)
+    person-edit.tsx    사람 추가·수정, 궁합
+  components/          Kkobok(캐릭터 SVG), ui, 광고 배너, 행운템 카드, 생일 입력 폼
+  content/             운세 문장, 일간 풀이, 용어 사전
+  lib/
+    saju.ts            사주 계산 (manseryeok, KASI 기준, 진태양시 보정)
+    fortune.ts         오늘의 운세 엔진 (십성 + 육합·육충 + 결정적 노이즈)
+    growth.ts          꼬복이 10단계 성장과 해금
+    notifications.ts   로컬 알림 30일치 미리 예약
+    storage.ts         SecureStore / AsyncStorage
+    analytics.ts       익명 통계 (구간값만, 끄기 가능)
+    backup.ts          QR·파일 데이터 옮기기
+  widgets/             Android 홈 위젯
+scripts/actions/       피드·정산 리포트 스크립트
+tests/                 엔진 테스트
+```
+
+## 알아 둘 한계
+
+- **알림 시각**: Android는 정확한 알람 권한을 쓰지 않아 몇 분 늦게 올 수 있어요. iOS는 예약 알림이 최대 64개라 30일치(하루 최대 2개)만 예약하고, 앱을 열 때마다 다시 채워요. 마지막 예약일 저녁에는 "꼬복이가 기다려요" 알림이 가요.
+- **위젯**: Android만 지원해요(iOS는 다음 단계). 서버가 없어서 위젯은 앱을 연 시점의 상태를 보여 줘요. 등껍질을 연 뒤에는 다음에 앱을 열 때까지 그 내용이 남아요.
+- **데이터 옮기기 파일**은 암호화되지 않은 JSON이에요. 화면에서도 안전한 곳에 보관하라고 안내해요.
+- **초대 확인**: Android는 설치 리퍼러로 자동 확인, iOS는 첫 화면에서 코드를 입력해요. 서버가 없어 설치 여부를 검증할 수 없으므로 보내는 사람의 보상은 공유 횟수 기준이에요.
+- 운세 문장은 십성별 템플릿이라 같은 십성이 돌아오는 날은 비슷한 문장이 나올 수 있어요. `src/content/texts.ts`에 문장을 늘리면 다양해져요.

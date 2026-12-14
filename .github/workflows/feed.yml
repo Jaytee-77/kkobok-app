@@ -1,0 +1,29 @@
+name: 행운템 피드 만들기
+
+on:
+  schedule:
+    - cron: '7 20 * * *' # 매일 05:07 KST
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 피드 만들기
+        run: node scripts/actions/build-feed.mjs
+        env:
+          COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
+          COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
+          ADPICK_AFFID: ${{ secrets.ADPICK_AFFID }}
+          ADPICK_FEED_URL: ${{ secrets.ADPICK_FEED_URL }}
+          REQUIRE_ITEMS: '1'
+      - name: Cloudflare Pages에 올리기
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy feed --project-name=kkobok-feed --branch=main
