@@ -1,0 +1,56 @@
+name: Android 테스트 APK 만들기
+
+# Actions 탭 › 이 워크플로 › Run workflow 를 누르면
+# 폰에 바로 설치할 수 있는 APK를 만들어 Releases 에 올립니다. (Expo 계정 불필요)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: 패키지 설치
+        run: npm ci
+
+      - name: Android 네이티브 프로젝트 생성
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: APK 빌드 (테스트 서명)
+        working-directory: android
+        env:
+          GRADLE_OPTS: -Xmx6g -Dorg.gradle.daemon=false
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon
+
+      - name: 파일 이름 정리
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk "out/kkobok-test-${{ github.run_number }}.apk"
+
+      - name: Releases 에 올리기
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-${{ github.run_number }}
+          name: 테스트 빌드 ${{ github.run_number }}
+          prerelease: true
+          body: |
+            폰에서 이 페이지를 열고 아래 APK를 눌러 설치하세요.
+            테스트 광고 ID로 만든 빌드라 실제 광고 수익은 생기지 않아요.
+          files: out/*.apk
