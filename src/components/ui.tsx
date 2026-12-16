@@ -1,29 +1,34 @@
 import { router } from 'expo-router';
 import React from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type PressableProps,
-  type StyleProp,
-  type TextProps,
-  type TextStyle,
-  type ViewStyle,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { colors, fonts } from '@/constants/theme';
 
 /* ---------- 글자 ---------- */
-type TxtProps = TextProps & { size?: number; weight?: 'regular' | 'medium' | 'bold'; serif?: boolean; color?: string; center?: boolean; lh?: number };
+type TxtProps = TextProps & {
+  size?: number;
+  weight?: 'regular' | 'medium' | 'bold';
+  serif?: boolean;
+  color?: string;
+  center?: boolean;
+  lh?: number;
+};
 export function Txt({ size = 15, weight = 'regular', serif, color = colors.ink, center, lh, style, ...rest }: TxtProps) {
   const fontFamily = serif ? fonts.serif : weight === 'bold' ? fonts.sansBold : weight === 'medium' ? fonts.sansMedium : fonts.sans;
   return (
     <Text
       {...rest}
-      style={[{ fontFamily, fontSize: size, color, lineHeight: lh ?? Math.round(size * (serif ? 1.3 : 1.55)), textAlign: center ? 'center' : undefined }, style]}
+      style={[
+        {
+          fontFamily,
+          fontSize: size,
+          color,
+          lineHeight: lh ?? Math.round(size * (serif ? 1.3 : 1.55)),
+          textAlign: center ? 'center' : undefined,
+        },
+        style,
+      ]}
     />
   );
 }
@@ -62,13 +67,26 @@ export function Screen({
 
 export function BackHeader({ title, onBack, right }: { title: string; onBack?: () => void; right?: React.ReactNode }) {
   return (
-    <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, gap: 4 }}>
+    <View
+      style={{
+        height: 52,
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 8,
+        gap: 4,
+      }}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="뒤로"
         hitSlop={8}
         onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))}
-        style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+        style={{
+          width: 44,
+          height: 44,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
       >
         <Svg width={22} height={22} viewBox="0 0 24 24">
           <Path d="M15 5l-7 7 7 7" stroke={colors.ink} strokeWidth={2.2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -88,12 +106,20 @@ export function Card({ children, style, tone = 'white' }: { children: React.Reac
     tone === 'mint'
       ? { backgroundColor: colors.mint, borderWidth: 0 }
       : tone === 'gold'
-        ? { backgroundColor: colors.goldTint, borderColor: colors.gold, borderWidth: 1.5 }
+        ? {
+            backgroundColor: colors.goldTint,
+            borderColor: colors.gold,
+            borderWidth: 1.5,
+          }
         : tone === 'ink'
           ? { backgroundColor: colors.ink, borderWidth: 0 }
           : tone === 'danger'
             ? { backgroundColor: colors.dangerTint, borderWidth: 0 }
-            : { backgroundColor: colors.white, borderColor: colors.line, borderWidth: 1 };
+            : {
+                backgroundColor: colors.white,
+                borderColor: colors.line,
+                borderWidth: 1,
+              };
   return <View style={[styles.card, toneStyle, style]}>{children}</View>;
 }
 
@@ -110,10 +136,28 @@ export function SectionTitle({ children, serif = true }: { children: React.React
 }
 
 /* ---------- 버튼 ---------- */
-type BtnProps = Omit<PressableProps, 'style' | 'children'> & { title: string; kind?: 'primary' | 'outline' | 'gold' | 'danger' | 'kakao'; style?: StyleProp<ViewStyle>; small?: boolean };
-export function Button({ title, kind = 'primary', style, small, disabled, ...rest }: BtnProps) {
-  const bg = { primary: colors.pine, outline: colors.white, gold: colors.gold, danger: colors.danger, kakao: '#FEE500' }[kind];
-  const fg = { primary: colors.white, outline: colors.pine, gold: colors.ink, danger: colors.white, kakao: colors.ink }[kind];
+type BtnProps = Omit<PressableProps, 'style' | 'children'> & {
+  title: string;
+  kind?: 'primary' | 'outline' | 'gold' | 'danger' | 'kakao';
+  style?: StyleProp<ViewStyle>;
+  small?: boolean;
+  chevron?: boolean;
+};
+export function Button({ title, kind = 'primary', style, small, disabled, chevron, ...rest }: BtnProps) {
+  const bg = {
+    primary: colors.pine,
+    outline: colors.white,
+    gold: colors.gold,
+    danger: colors.danger,
+    kakao: '#FEE500',
+  }[kind];
+  const fg = {
+    primary: colors.white,
+    outline: colors.pine,
+    gold: colors.ink,
+    danger: colors.white,
+    kakao: colors.ink,
+  }[kind];
   return (
     <Pressable
       accessibilityRole="button"
@@ -122,13 +166,22 @@ export function Button({ title, kind = 'primary', style, small, disabled, ...res
       {...rest}
       style={({ pressed }) => [
         styles.btn,
-        { height: small ? 44 : 54, backgroundColor: bg, borderWidth: kind === 'outline' ? 1.5 : 0, borderColor: colors.pine, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 },
+        {
+          height: small ? 44 : 54,
+          backgroundColor: bg,
+          borderWidth: kind === 'outline' ? 1.5 : 0,
+          borderColor: colors.pine,
+          opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
+        },
         style,
       ]}
     >
-      <Txt size={small ? 15 : 16} weight="bold" color={fg}>
-        {title}
-      </Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Txt size={small ? 15 : 16} weight="bold" color={fg}>
+          {title}
+        </Txt>
+        {chevron ? <Chevron color={fg} /> : null}
+      </View>
     </Pressable>
   );
 }
@@ -142,31 +195,30 @@ export function Toggle({ value, onChange, label }: { value: boolean; onChange: (
       accessibilityState={{ checked: value }}
       onPress={() => onChange(!value)}
       hitSlop={8}
-      style={{ width: 48, height: 28, borderRadius: 14, padding: 3, backgroundColor: value ? colors.pine : '#C9BFAA', justifyContent: 'center' }}
+      style={{
+        width: 48,
+        height: 28,
+        borderRadius: 14,
+        padding: 3,
+        backgroundColor: value ? colors.pine : '#C9BFAA',
+        justifyContent: 'center',
+      }}
     >
-      <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: colors.white, marginLeft: value ? 20 : 0 }} />
+      <View
+        style={{
+          width: 22,
+          height: 22,
+          borderRadius: 11,
+          backgroundColor: colors.white,
+          marginLeft: value ? 20 : 0,
+        }}
+      />
     </Pressable>
   );
 }
 
 /* ---------- 목록 행 ---------- */
-export function Row({
-  title,
-  sub,
-  value,
-  right,
-  onPress,
-  last,
-  danger,
-}: {
-  title: string;
-  sub?: string;
-  value?: string;
-  right?: React.ReactNode;
-  onPress?: () => void;
-  last?: boolean;
-  danger?: boolean;
-}) {
+export function Row({ title, sub, value, right, onPress, last, danger }: { title: string; sub?: string; value?: string; right?: React.ReactNode; onPress?: () => void; last?: boolean; danger?: boolean }) {
   const content = (
     <>
       <View style={{ flex: 1 }}>
@@ -202,7 +254,17 @@ export function Group({ title, children, note }: { title: string; children: Reac
   return (
     <View style={{ gap: 8 }}>
       <SectionTitle serif={false}>{title}</SectionTitle>
-      <View style={{ backgroundColor: colors.white, borderColor: colors.line, borderWidth: 1, borderRadius: 18, overflow: 'hidden' }}>{children}</View>
+      <View
+        style={{
+          backgroundColor: colors.white,
+          borderColor: colors.line,
+          borderWidth: 1,
+          borderRadius: 18,
+          overflow: 'hidden',
+        }}
+      >
+        {children}
+      </View>
       {note ? (
         <Txt size={12} color={colors.muted} style={{ paddingHorizontal: 4 }}>
           {note}
@@ -220,11 +282,30 @@ export function Chevron({ color = '#9A938A' }: { color?: string }) {
   );
 }
 
+/** 펼치기 표시 ∨ (펼쳐지면 ∧) */
+export function ExpandIcon({ open, color = '#9A938A' }: { open: boolean; color?: string }) {
+  return (
+    <Svg width={16} height={16} viewBox="0 0 24 24">
+      <Path d={open ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'} stroke={color} strokeWidth={2.2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
 export function Chip({ text, tone = 'mint' }: { text: string; tone?: 'mint' | 'gold' | 'line' }) {
   const bg = tone === 'mint' ? colors.mint : tone === 'gold' ? colors.goldTint : 'transparent';
   const fg = tone === 'gold' ? '#8A6216' : tone === 'line' ? colors.muted : colors.pine;
   return (
-    <View style={{ alignSelf: 'flex-start', backgroundColor: bg, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, borderWidth: tone === 'line' ? 1 : 0, borderColor: '#C9BFAA' }}>
+    <View
+      style={{
+        alignSelf: 'flex-start',
+        backgroundColor: bg,
+        borderRadius: 8,
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        borderWidth: tone === 'line' ? 1 : 0,
+        borderColor: '#C9BFAA',
+      }}
+    >
       <Txt size={12} weight="bold" color={fg}>
         {text}
       </Txt>
@@ -234,16 +315,111 @@ export function Chip({ text, tone = 'mint' }: { text: string; tone?: 'mint' | 'g
 
 export function Bubble({ children }: { children: React.ReactNode }) {
   return (
-    <View style={{ flex: 1, backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.ink, borderRadius: 18, borderBottomLeftRadius: 4, padding: 12 }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.white,
+        borderWidth: 1.5,
+        borderColor: colors.ink,
+        borderRadius: 18,
+        borderBottomLeftRadius: 4,
+        padding: 12,
+      }}
+    >
       {typeof children === 'string' ? <Txt size={14}>{children}</Txt> : children}
     </View>
   );
 }
 
-export function Bar({ ratio, color = colors.pine, height = 8 }: { ratio: number; color?: string; height?: number }) {
+const pct = (r: number) => `${Math.max(0, Math.min(1, r)) * 100}%` as const;
+
+/** 막대. avg(평균)는 세로 눈금, prev(어제)는 작은 동그라미로 살짝 표시해요. */
+export function Bar({ ratio, color = colors.pine, height = 8, avg, prev }: { ratio: number; color?: string; height?: number; avg?: number; prev?: number }) {
+  const dot = height + 2;
   return (
-    <View style={{ height, borderRadius: height / 2, backgroundColor: colors.lineSoft }}>
-      <View style={{ width: `${Math.max(0, Math.min(1, ratio)) * 100}%`, height, borderRadius: height / 2, backgroundColor: color }} />
+    <View
+      style={{
+        height,
+        borderRadius: height / 2,
+        backgroundColor: colors.lineSoft,
+        marginVertical: avg != null || prev != null ? 3 : 0,
+      }}
+    >
+      <View
+        style={{
+          width: pct(ratio),
+          height,
+          borderRadius: height / 2,
+          backgroundColor: color,
+        }}
+      />
+      {avg != null ? (
+        <View
+          style={{
+            position: 'absolute',
+            left: pct(avg),
+            top: -3,
+            width: 2,
+            marginLeft: -1,
+            height: height + 6,
+            borderRadius: 1,
+            backgroundColor: colors.ink,
+            opacity: 0.55,
+          }}
+        />
+      ) : null}
+      {prev != null ? (
+        <View
+          style={{
+            position: 'absolute',
+            left: pct(prev),
+            top: (height - dot) / 2,
+            width: dot,
+            height: dot,
+            marginLeft: -dot / 2,
+            borderRadius: dot / 2,
+            backgroundColor: colors.white,
+            borderWidth: 2,
+            borderColor: colors.gold,
+          }}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+/** 막대 범례: ▏30일 평균 ● 어제 */
+export function BarLegend() {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+        <View
+          style={{
+            width: 2,
+            height: 12,
+            backgroundColor: colors.ink,
+            opacity: 0.55,
+          }}
+        />
+        <Txt size={12} color={colors.muted}>
+          30일 평균
+        </Txt>
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+        <View
+          style={{
+            width: 10,
+            height: 10,
+            borderRadius: 5,
+            backgroundColor: colors.white,
+            borderWidth: 2,
+            borderColor: colors.gold,
+          }}
+        />
+        <Txt size={12} color={colors.muted}>
+          어제
+        </Txt>
+      </View>
     </View>
   );
 }
@@ -256,6 +432,18 @@ export const textStyle = (size: number, weight: 'regular' | 'medium' | 'bold' = 
 
 const styles = StyleSheet.create({
   card: { borderRadius: 18, padding: 16, gap: 10 },
-  btn: { borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54, paddingHorizontal: 16, paddingVertical: 10 },
+  btn: {
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: 54,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
 });

@@ -2,16 +2,22 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Kkobok } from '@/components/Kkobok';
-import { Bar, Button, Card, Chip, Screen, SectionTitle, Txt } from '@/components/ui';
+import { Bar, Button, Card, Chevron, Chip, ExpandIcon, Screen, SectionTitle, Txt } from '@/components/ui';
 import { DAY_MASTER, GLOSSARY } from '@/content/daymaster';
 import { GOD_PROFILE } from '@/content/texts';
 import { colors, elementColors } from '@/constants/theme';
 import { levelFor, UNLOCKS } from '@/lib/growth';
 import { regionById } from '@/lib/regions';
-import { ageOn, ELEMENTS, getTenGod, yearGanji, type PillarView } from '@/lib/saju';
+import { ageOn, ELEMENTS, formatMinutes, getTenGod, yearGanji, type PillarView } from '@/lib/saju';
 import { useApp } from '@/lib/state';
 
-const ELEMENT_NAME: Record<string, string> = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
+const ELEMENT_NAME: Record<string, string> = {
+  목: '나무',
+  화: '불',
+  토: '흙',
+  금: '쇠',
+  수: '물',
+};
 
 export default function MySaju() {
   const { me, saju, age } = useApp();
@@ -47,11 +53,11 @@ export default function MySaju() {
           </Txt>
           <Txt size={13} color={colors.muted}>
             {b.year}.{String(b.month).padStart(2, '0')}.{String(b.day).padStart(2, '0')}
-            {b.timeUnknown ? ' · 시각 모름' : ` ${b.hour}:${String(b.minute).padStart(2, '0')}`} · {b.isLunar ? `음력${b.isLeapMonth ? '(윤)' : ''}` : '양력'} ·{' '}
-            {me.gender === 'female' ? '여' : '남'} · {regionById(me.regionId).name.split(' ')[0]}
+            {b.timeUnknown ? ' · 시각 모름' : ` ${formatMinutes(b.hour * 60 + b.minute)}`} · {b.isLunar ? `음력${b.isLeapMonth ? '(윤)' : ''}` : '양력'} · {me.gender === 'female' ? '여' : '남'} ·{' '}
+            {regionById(me.regionId).name.split(' ')[0]}
           </Txt>
         </View>
-        <Button title="수정" kind="outline" small onPress={() => router.push('/onboarding')} style={{ paddingHorizontal: 12 }} />
+        <Button title="수정" kind="outline" small chevron onPress={() => router.push('/onboarding')} style={{ paddingHorizontal: 12 }} />
       </View>
 
       <Card style={{ paddingHorizontal: 10 }}>
@@ -73,7 +79,13 @@ export default function MySaju() {
                   </Txt>
                 </>
               ) : (
-                <View style={{ height: 172, alignItems: 'center', justifyContent: 'center' }}>
+                <View
+                  style={{
+                    height: 172,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
                   <Txt size={12} color={colors.muted} center>
                     시각을{'\n'}몰라요
                   </Txt>
@@ -101,7 +113,8 @@ export default function MySaju() {
         ))}
         <Card tone="mint" style={{ padding: 12 }}>
           <Txt size={14}>
-            {most.map((e) => `${ELEMENT_NAME[e]}(${e})`).join('·')} 기운이 가장 많고 {least.map((e) => `${ELEMENT_NAME[e]}(${e})`).join('·')} 기운이 가장 적어요. 꼬복이는 적은 기운의 색과 음식을 행운 아이템으로 골라 드려요.
+            {most.map((e) => `${ELEMENT_NAME[e]}(${e})`).join('·')} 기운이 가장 많고 {least.map((e) => `${ELEMENT_NAME[e]}(${e})`).join('·')} 기운이 가장 적어요. 꼬복이는 적은 기운의 색과 음식을 행운 아이템으로 골라
+            드려요.
           </Txt>
         </Card>
       </View>
@@ -117,7 +130,13 @@ export default function MySaju() {
       </View>
 
       <View style={{ gap: 10 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'baseline',
+          }}
+        >
           <SectionTitle>대운 흐름</SectionTitle>
           <Txt size={12} color={colors.muted}>
             10년 단위
@@ -127,7 +146,18 @@ export default function MySaju() {
           {luckWindow.map((l) => {
             const cur = saju.luck.indexOf(l) === curLuckIdx;
             return (
-              <View key={l.age} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 12, borderWidth: cur ? 2 : 1, borderColor: cur ? colors.pine : colors.line, backgroundColor: cur ? colors.mint : colors.white }}>
+              <View
+                key={l.age}
+                style={{
+                  flex: 1,
+                  alignItems: 'center',
+                  paddingVertical: 8,
+                  borderRadius: 12,
+                  borderWidth: cur ? 2 : 1,
+                  borderColor: cur ? colors.pine : colors.line,
+                  backgroundColor: cur ? colors.mint : colors.white,
+                }}
+              >
                 <Txt size={12} color={cur ? colors.pine : colors.muted} weight={cur ? 'bold' : 'regular'}>
                   {l.age}세{cur ? ' · 지금' : ''}
                 </Txt>
@@ -165,7 +195,7 @@ export default function MySaju() {
               {calendarOpen ? '이번 달 좋은 날과 조심할 날을 한눈에' : 'Lv.4 털모자 꼬복이가 되면 열려요'}
             </Txt>
           </View>
-          {calendarOpen ? <Chip text="열기" /> : <Chip text="잠김" tone="gold" />}
+          {calendarOpen ? <Chevron /> : <Chip text="잠김" tone="gold" />}
         </Card>
       </Pressable>
 
@@ -174,9 +204,12 @@ export default function MySaju() {
         {GLOSSARY.map((g, i) => (
           <Pressable key={g.q} accessibilityRole="button" accessibilityState={{ expanded: open === i }} onPress={() => setOpen(open === i ? null : i)}>
             <Card style={{ paddingVertical: 14 }}>
-              <Txt size={15} weight="bold">
-                {g.q}
-              </Txt>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Txt size={15} weight="bold" style={{ flex: 1 }}>
+                  {g.q}
+                </Txt>
+                <ExpandIcon open={open === i} />
+              </View>
               {open === i ? (
                 <Txt size={14} color={colors.mutedDark}>
                   {g.a}
@@ -193,7 +226,18 @@ export default function MySaju() {
 function PillarCell({ hanja, kor, el, ring }: { hanja: string; kor: string; el: string; ring?: boolean }) {
   const c = elementColors[el];
   return (
-    <View style={{ alignSelf: 'stretch', height: 64, borderRadius: 14, backgroundColor: c.bg, borderWidth: ring ? 2 : 0, borderColor: colors.persimmon, alignItems: 'center', justifyContent: 'center' }}>
+    <View
+      style={{
+        alignSelf: 'stretch',
+        height: 64,
+        borderRadius: 14,
+        backgroundColor: c.bg,
+        borderWidth: ring ? 2 : 0,
+        borderColor: colors.persimmon,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
       <Txt serif size={26} lh={30} color={c.fg}>
         {hanja}
       </Txt>

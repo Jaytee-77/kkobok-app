@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeSaju, formatMinutes } from '../src/lib/saju';
-import { dailyFortune, compatibility, hash } from '../src/lib/fortune';
+import { dailyFortune, compatibility, hash, mood5, scoreHistory } from '../src/lib/fortune';
 import { levelFor, nextLevel } from '../src/lib/growth';
 import type { Profile } from '../src/lib/types';
 import { defaultSettings } from '../src/lib/types';
@@ -56,4 +56,26 @@ test('성장 단계', () => {
   assert.equal(levelFor(400).level, 10);
   assert.equal(nextLevel(400), null);
   assert.equal(typeof hash('x'), 'number');
+});
+
+test('400일 동안 깊은 조언·행운 음식이 빠지는 날이 없음 (음수 인덱스 회귀 방지)', () => {
+  const s = computeSaju(me, defaultSettings);
+  for (let i = 0; i < 400; i++) {
+    const f = dailyFortune(`p${i}`, s, new Date(2026, 0, 1 + i));
+    assert.ok(f.deep && !f.deep.includes('undefined'));
+    assert.ok(f.lucky.food && f.lucky.foodEmoji);
+    assert.ok(f.deep.split(/(?<=요\.)\s/).length >= 3);
+  }
+});
+
+test('30일 평균·어제 점수', () => {
+  const s = computeSaju(me, defaultSettings);
+  const d = new Date(2026, 11, 16, 12);
+  const h = scoreHistory('id', s, d);
+  const y = new Date(d);
+  y.setDate(y.getDate() - 1);
+  assert.equal(h.yesterday, dailyFortune('id', s, y).score);
+  assert.ok(h.avg >= 40 && h.avg <= 98);
+  assert.deepEqual(mood5(90), 'great');
+  assert.deepEqual(mood5(40), 'bad');
 });

@@ -29,7 +29,11 @@ export default function DataMove() {
     };
     if (Platform.OS === 'web') return go();
     Alert.alert('데이터를 가져올까요?', `${b.me.name}님의 정보와 저장한 사람 ${b.people.length}명을 가져와요. 지금 폰의 기록은 덮어써져요.`, [
-      { text: '취소', style: 'cancel', onPress: () => (handled.current = false) },
+      {
+        text: '취소',
+        style: 'cancel',
+        onPress: () => (handled.current = false),
+      },
       { text: '가져오기', onPress: go },
     ]);
   };
@@ -44,7 +48,10 @@ export default function DataMove() {
   };
 
   const pickFile = async () => {
-    const r = await DocumentPicker.getDocumentAsync({ type: ['application/json', '*/*'], copyToCacheDirectory: true });
+    const r = await DocumentPicker.getDocumentAsync({
+      type: ['application/json', '*/*'],
+      copyToCacheDirectory: true,
+    });
     if (r.canceled || !r.assets?.[0]) return;
     const b = await readBundleFromUri(r.assets[0].uri);
     if (!b) return Alert.alert('꼬복이 데이터 파일이 아니에요.');
@@ -53,7 +60,16 @@ export default function DataMove() {
 
   return (
     <Screen header={<BackHeader title="데이터 옮기기" />}>
-      <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: colors.lineSoft, borderRadius: 14, padding: 4, gap: 4 }}>
+      <View
+        accessibilityRole="tablist"
+        style={{
+          flexDirection: 'row',
+          backgroundColor: colors.lineSoft,
+          borderRadius: 14,
+          padding: 4,
+          gap: 4,
+        }}
+      >
         {(['send', 'recv'] as const).map((t) => (
           <Pressable
             key={t}
@@ -63,7 +79,14 @@ export default function DataMove() {
               setTab(t);
               setScanning(false);
             }}
-            style={{ flex: 1, height: 40, borderRadius: 10, backgroundColor: tab === t ? colors.white : 'transparent', alignItems: 'center', justifyContent: 'center' }}
+            style={{
+              flex: 1,
+              height: 40,
+              borderRadius: 10,
+              backgroundColor: tab === t ? colors.white : 'transparent',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
           >
             <Txt size={15} weight="bold">
               {t === 'send' ? '이 폰에서 보내기' : '새 폰에서 받기'}
@@ -97,7 +120,6 @@ export default function DataMove() {
             <Txt size={14}>
               · 꼬복이 Lv.{levelFor(age).level} · {age}살과 설정
             </Txt>
-            <Txt size={14}>· 한 줄 기록은 파일로 옮길 때만 함께 가요</Txt>
           </Card>
           <Button title="파일로 저장하기" kind="outline" onPress={() => exportToFile(bundle)} />
           <Txt size={12} color={colors.muted}>

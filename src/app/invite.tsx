@@ -16,7 +16,9 @@ export default function Invite() {
   const done = Math.min(3, data.shareCount);
 
   const shareText = async () => {
-    const r = await Share.share({ message: `매일 아침 등껍질 속 운세를 들고 오는 꼬복이! 가입 없이 생일만 넣으면 돼. 초대 코드 ${data.inviteCode}\n${link}` });
+    const r = await Share.share({
+      message: `매일 아침 등껍질 속 운세를 들고 오는 꼬복이! 가입 없이 생일만 넣으면 돼. 초대 코드 ${data.inviteCode}\n${link}`,
+    });
     if (r.action === Share.sharedAction) {
       track('share_card', { type: 'invite_text' });
       await updateData((d) => ({ ...d, shareCount: d.shareCount + 1 }));
@@ -76,7 +78,7 @@ export default function Invite() {
         />
       </Card>
       <Button title="카카오톡·메시지로 보내기" kind="kakao" onPress={shareText} />
-      <Button title="인스타 스토리 카드 만들기" kind="outline" onPress={() => router.push('/share?type=today')} />
+      <Button title="인스타 스토리 카드 만들기" kind="outline" chevron onPress={() => router.push('/share?type=today')} />
       <Txt size={12} color={colors.muted} center>
         Android는 설치 링크로 자동 확인, iPhone은 첫 화면에서 초대 코드를 입력해요.
       </Txt>

@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState as RNAppState } from 'react-native';
 import { ageBand, peopleBand, setStatsEnabled, setUserBuckets, track } from './analytics';
-import { dailyFortune, dateKey, todayMatch, type DailyFortune } from './fortune';
+import { dailyFortune, dateKey, scoreHistory, todayMatch, type DailyFortune, type ScoreHistory } from './fortune';
 import { levelFor } from './growth';
 import { rescheduleAll } from './notifications';
 import { readInviteFromReferrer } from './referrer';
@@ -19,6 +19,10 @@ type Ctx = {
   data: AppData;
   saju: SajuResult | null;
   today: DailyFortune | null;
+  /** 최근 30일 평균·어제 점수 */
+  history: ScoreHistory | null;
+  /** 오늘 광고를 보고 자세히 보기를 열었는지 */
+  detailUnlocked: boolean;
   todayKey: string;
   /** 꼬복이 나이 = 앱을 연 날 수 */
   age: number;
@@ -106,11 +110,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [ready, me, markVisit]);
 
   const saju = useMemo(() => (me ? computeSaju(me, settings) : null), [me, settings]);
-  const today = useMemo(
-    () => (me && saju ? dailyFortune(me.id, saju, new Date(`${todayKey}T12:00:00`), settings.tone) : null),
-    [me, saju, todayKey, settings.tone],
-  );
-  const age = data.visitDays.length;
+  const today = useMemo(() => (me && saju ? dailyFortune(me.id, saju, new Date(`${todayKey}T12:00:00`), settings.tone) : null), [me, saju, todayKey, settings.tone]);
+  const history = useMemo(() => (me && saju ? scoreHistory(me.id, saju, new Date(`${todayKey}T12:00:00`)) : null), [me, saju, todayKey]);
+  const detailUnlocked = (data.deepUnlockedDays ?? []).includes(todayKey);
+  // [테스트 전용] debugAge가 있으면 그 나이로 보여 줘요. 출시 전 debugAge와 함께 삭제.
+  const age = data.debugAge ?? data.visitDays.length;
   const revealedToday = data.revealedDays.includes(todayKey);
   const streak = computeStreak(data.visitDays, todayKey);
 
@@ -124,8 +128,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const now = new Date();
       best = [...people].sort((a, b) => todayMatch(saju, computeSaju(b, settings), now, `${me.id}|${b.id}`) - todayMatch(saju, computeSaju(a, settings), now, `${me.id}|${a.id}`))[0]?.name;
     }
-    rescheduleAll({ profileId: me.id, saju, settings, age, bestMatchName: best }).catch(() => {});
-    setUserBuckets({ ageBand: ageBand(ageOn(me, new Date())), gender: me.gender, level: levelFor(age).level, peopleBand: peopleBand(people.length) });
+    rescheduleAll({
+      profileId: me.id,
+      saju,
+      settings,
+      age,
+      bestMatchName: best,
+    }).catch(() => {});
+    setUserBuckets({
+      ageBand: ageBand(ageOn(me, new Date())),
+      gender: me.gender,
+      level: levelFor(age).level,
+      peopleBand: peopleBand(people.length),
+    });
   }, [ready, me, saju, settings, age, people]);
 
   useEffect(() => {
@@ -133,8 +148,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const morning = formatMinutes(settings.morningHour * 60 + settings.morningMinute);
     updateWidget(
       revealedToday
-        ? { title: `${today.score}점 · ${today.weather}`, sub: `내일 운세는 ${morning}에 공개`, footer: `꼬복이 ${age}살 · 연속 ${streak}일`, theme: settings.widgetTheme }
-        : { title: today.hint.replace('오늘은 ', ''), sub: '눌러서 등껍질 열기', footer: `꼬복이 ${age}살 · 연속 ${streak}일`, theme: settings.widgetTheme },
+        ? {
+            title: `${today.score}점 · ${today.weather}`,
+            sub: `내일 운세는 ${morning}에 공개`,
+            footer: `꼬복이 ${age}살 · 연속 ${streak}일`,
+            theme: settings.widgetTheme,
+          }
+        : {
+            title: today.hint.replace('오늘은 ', ''),
+            sub: '눌러서 등껍질 열기',
+            footer: `꼬복이 ${age}살 · 연속 ${streak}일`,
+            theme: settings.widgetTheme,
+          },
     );
   }, [today, revealedToday, age, streak, settings.widgetTheme, settings.morningHour, settings.morningMinute]);
 
@@ -180,7 +205,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
   const reveal = useCallback(async () => {
     await updateData((d) => (d.revealedDays.includes(todayKey) ? d : { ...d, revealedDays: [...d.revealedDays, todayKey] }));
-    track('shell_open', { score_band: today ? Math.floor(today.score / 10) * 10 : 0 });
+    track('shell_open', {
+      score_band: today ? Math.floor(today.score / 10) * 10 : 0,
+    });
   }, [todayKey, today, updateData]);
 
   const exportBundle = useCallback((): store.BackupBundle | null => {
@@ -222,6 +249,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     data,
     saju,
     today,
+    history,
+    detailUnlocked,
     todayKey,
     age,
     revealedToday,

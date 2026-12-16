@@ -19,19 +19,38 @@ export function ShopCard({ keyword, colorName, seedKey, placement }: { keyword: 
   }, [keyword, seedKey]);
   if (!product) return null;
   const open = () => {
-    track('shop_card_click', { partner: product.partner, placement, keyword, product_id: product.id });
+    track('shop_card_click', {
+      partner: product.partner,
+      placement,
+      keyword,
+      product_id: product.id,
+    });
     Linking.openURL(product.url);
   };
   return (
     <Card>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
         <Txt size={15} weight="bold">
           꼬복이가 고른 오늘의 행운템
         </Txt>
         <Chip text="광고" tone="line" />
       </View>
       <Pressable onPress={open} accessibilityRole="link" style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-        <View style={{ width: 84, height: 84, borderRadius: 14, backgroundColor: '#F3EBDD', overflow: 'hidden' }}>
+        <View
+          style={{
+            width: 84,
+            height: 84,
+            borderRadius: 14,
+            backgroundColor: '#F3EBDD',
+            overflow: 'hidden',
+          }}
+        >
           {product.image ? <Image source={{ uri: product.image }} style={{ width: 84, height: 84 }} contentFit="cover" /> : null}
         </View>
         <View style={{ flex: 1, gap: 2 }}>
@@ -46,7 +65,7 @@ export function ShopCard({ keyword, colorName, seedKey, placement }: { keyword: 
           </Txt>
         </View>
       </Pressable>
-      <Button title={product.partner === 'coupang' ? '쿠팡에서 보기' : '쇼핑몰에서 보기'} kind="outline" small onPress={open} />
+      <Button title={product.partner === 'coupang' ? '쿠팡에서 보기' : '쇼핑몰에서 보기'} kind="outline" small chevron onPress={open} />
       <Txt size={12} color={colors.muted}>
         {product.partner === 'coupang' ? DISCLOSURE.coupang : DISCLOSURE.adpick}
       </Txt>

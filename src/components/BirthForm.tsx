@@ -4,7 +4,7 @@ import { Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { colors, fonts } from '@/constants/theme';
 import { REGIONS, regionById } from '@/lib/regions';
 import type { BirthInput, Gender, Relation } from '@/lib/types';
-import { Chevron, Toggle, Txt } from './ui';
+import { ExpandIcon, Toggle, Txt } from './ui';
 
 export type BirthFormValue = {
   name: string;
@@ -16,7 +16,16 @@ export type BirthFormValue = {
 
 export const emptyBirthForm = (): BirthFormValue => ({
   name: '',
-  birth: { year: 0, month: 0, day: 0, hour: 0, minute: 0, isLunar: false, isLeapMonth: false, timeUnknown: false },
+  birth: {
+    year: 0,
+    month: 0,
+    day: 0,
+    hour: 0,
+    minute: 0,
+    isLunar: false,
+    isLeapMonth: false,
+    timeUnknown: false,
+  },
   gender: 'female',
   regionId: 'seoul',
 });
@@ -71,7 +80,16 @@ function Segmented<T extends string>({ options, value, onChange }: { options: { 
             accessibilityRole="radio"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.v)}
-            style={{ flex: 1, height: 44, borderRadius: 12, borderWidth: on ? 1.5 : 1.5, borderColor: on ? colors.pine : colors.field, backgroundColor: on ? colors.mint : colors.white, alignItems: 'center', justifyContent: 'center' }}
+            style={{
+              flex: 1,
+              height: 44,
+              borderRadius: 12,
+              borderWidth: on ? 1.5 : 1.5,
+              borderColor: on ? colors.pine : colors.field,
+              backgroundColor: on ? colors.mint : colors.white,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
           >
             <Txt size={15} weight={on ? 'bold' : 'regular'}>
               {o.label}
@@ -121,7 +139,15 @@ export function BirthForm({ value, onChange, mode }: { value: BirthFormValue; on
                   accessibilityRole="radio"
                   accessibilityState={{ selected: on }}
                   onPress={() => onChange({ ...value, relation: r })}
-                  style={{ height: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: on ? 2 : 1, borderColor: on ? colors.pine : colors.field, backgroundColor: on ? colors.mint : colors.white, justifyContent: 'center' }}
+                  style={{
+                    height: 40,
+                    paddingHorizontal: 16,
+                    borderRadius: 20,
+                    borderWidth: on ? 2 : 1,
+                    borderColor: on ? colors.pine : colors.field,
+                    backgroundColor: on ? colors.mint : colors.white,
+                    justifyContent: 'center',
+                  }}
                 >
                   <Txt size={14} weight="bold">
                     {r}
@@ -134,7 +160,13 @@ export function BirthForm({ value, onChange, mode }: { value: BirthFormValue; on
       )}
 
       <View style={{ gap: 6 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
           <Label>생년월일</Label>
           <View style={{ width: 140 }}>
             <Segmented
@@ -143,7 +175,12 @@ export function BirthForm({ value, onChange, mode }: { value: BirthFormValue; on
                 { v: 'lunar', label: '음력' },
               ]}
               value={b.isLunar ? 'lunar' : 'solar'}
-              onChange={(v) => setB({ isLunar: v === 'lunar', isLeapMonth: v === 'lunar' ? b.isLeapMonth : false })}
+              onChange={(v) =>
+                setB({
+                  isLunar: v === 'lunar',
+                  isLeapMonth: v === 'lunar' ? b.isLeapMonth : false,
+                })
+              }
             />
           </View>
         </View>
@@ -174,9 +211,23 @@ export function BirthForm({ value, onChange, mode }: { value: BirthFormValue; on
             accessibilityRole="checkbox"
             accessibilityState={{ checked: b.timeUnknown }}
             onPress={() => setB({ timeUnknown: !b.timeUnknown })}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginLeft: 'auto' }}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              marginLeft: 'auto',
+            }}
           >
-            <View style={{ width: 20, height: 20, borderRadius: 5, borderWidth: 2, borderColor: colors.pine, backgroundColor: b.timeUnknown ? colors.pine : colors.white }} />
+            <View
+              style={{
+                width: 20,
+                height: 20,
+                borderRadius: 5,
+                borderWidth: 2,
+                borderColor: colors.pine,
+                backgroundColor: b.timeUnknown ? colors.pine : colors.white,
+              }}
+            />
             <Txt size={13} color={colors.muted}>
               몰라요
             </Txt>
@@ -201,15 +252,41 @@ export function BirthForm({ value, onChange, mode }: { value: BirthFormValue; on
 
       <View style={{ gap: 6 }}>
         <Label>태어난 지역 · 시각 보정용</Label>
-        <Pressable accessibilityRole="button" onPress={() => setRegionOpen(true)} style={[fieldStyle, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setRegionOpen(true)}
+          style={[
+            fieldStyle,
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            },
+          ]}
+        >
           <Txt size={16}>{regionById(value.regionId).name}</Txt>
-          <Chevron />
+          <ExpandIcon open={regionOpen} />
         </Pressable>
       </View>
 
       <Modal visible={regionOpen} transparent animationType="fade" onRequestClose={() => setRegionOpen(false)}>
-        <Pressable style={{ flex: 1, backgroundColor: 'rgba(31,42,46,0.4)', justifyContent: 'flex-end' }} onPress={() => setRegionOpen(false)}>
-          <View style={{ backgroundColor: colors.hanji, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '70%', paddingVertical: 12 }}>
+        <Pressable
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(31,42,46,0.4)',
+            justifyContent: 'flex-end',
+          }}
+          onPress={() => setRegionOpen(false)}
+        >
+          <View
+            style={{
+              backgroundColor: colors.hanji,
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              maxHeight: '70%',
+              paddingVertical: 12,
+            }}
+          >
             <Txt size={16} weight="bold" style={{ paddingHorizontal: 20, paddingVertical: 8 }}>
               태어난 지역
             </Txt>
@@ -223,7 +300,11 @@ export function BirthForm({ value, onChange, mode }: { value: BirthFormValue; on
                     onChange({ ...value, regionId: r.id });
                     setRegionOpen(false);
                   }}
-                  style={{ paddingHorizontal: 20, paddingVertical: 14, backgroundColor: r.id === value.regionId ? colors.mint : 'transparent' }}
+                  style={{
+                    paddingHorizontal: 20,
+                    paddingVertical: 14,
+                    backgroundColor: r.id === value.regionId ? colors.mint : 'transparent',
+                  }}
                 >
                   <Txt size={16}>{r.name}</Txt>
                 </Pressable>

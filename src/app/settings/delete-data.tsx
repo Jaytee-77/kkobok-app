@@ -33,19 +33,39 @@ export default function DeleteData() {
         <Txt size={14}>· 내 정보와 사주 계산 설정</Txt>
         <Txt size={14}>· 저장한 사람 {people.length}명과 궁합 기록</Txt>
         <Txt size={14}>· 꼬복이 {age}살 성장 기록과 해금한 테마</Txt>
-        <Txt size={14}>· 운세 기록, 한 줄 기록, 예약된 알림</Txt>
+        <Txt size={14}>· 운세 기록과 예약된 알림</Txt>
         <Txt size={12} color={colors.muted}>
           이미 보낸 익명 통계는 개인을 알아볼 수 없는 형태라 앱에서 지울 수 없어요. 앞으로의 전송은 멈춰요.
         </Txt>
       </Card>
-      <Pressable accessibilityRole="button" onPress={() => router.push('/settings/data-move')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.mint, borderRadius: 14, padding: 14 }}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push('/settings/data-move')}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          backgroundColor: colors.mint,
+          borderRadius: 14,
+          padding: 14,
+        }}
+      >
         <Txt size={14} style={{ flex: 1 }}>
           지우기 전에 ‘데이터 옮기기’로 백업해 둘 수 있어요
         </Txt>
         <Chevron color={colors.pine} />
       </Pressable>
       <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} onPress={() => setAgreed(!agreed)} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-        <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.danger, backgroundColor: agreed ? colors.danger : colors.white }} />
+        <View
+          style={{
+            width: 22,
+            height: 22,
+            borderRadius: 6,
+            borderWidth: 2,
+            borderColor: colors.danger,
+            backgroundColor: agreed ? colors.danger : colors.white,
+          }}
+        />
         <Txt size={14} style={{ flex: 1 }}>
           꼬복이가 {age}살까지 자란 기록도 사라진다는 걸 확인했어요
         </Txt>

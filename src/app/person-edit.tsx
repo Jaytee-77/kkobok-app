@@ -14,7 +14,15 @@ export default function PersonEdit() {
   const { people, upsertPerson, removePerson, me, saju, sajuOf } = useApp();
   const existing = people.find((p) => p.id === id);
   const [form, setForm] = useState<BirthFormValue>(
-    existing ? { name: existing.name, birth: existing.birth, gender: existing.gender, regionId: existing.regionId, relation: existing.relation } : { ...emptyBirthForm(), relation: '친구' },
+    existing
+      ? {
+          name: existing.name,
+          birth: existing.birth,
+          gender: existing.gender,
+          regionId: existing.regionId,
+          relation: existing.relation,
+        }
+      : { ...emptyBirthForm(), relation: '친구' },
   );
   const [error, setError] = useState<string | null>(null);
   const compat = useMemo(() => (existing && saju && me ? compatibility(saju, sajuOf(existing), `${me.id}|${existing.id}`) : null), [existing, saju, me, sajuOf]);
@@ -22,7 +30,15 @@ export default function PersonEdit() {
   const save = async () => {
     const err = validateBirthForm(form);
     if (err) return setError(err);
-    await upsertPerson({ id: existing?.id ?? newId(), name: form.name.trim(), birth: form.birth, gender: form.gender, regionId: form.regionId, relation: form.relation, createdAt: existing?.createdAt ?? Date.now() });
+    await upsertPerson({
+      id: existing?.id ?? newId(),
+      name: form.name.trim(),
+      birth: form.birth,
+      gender: form.gender,
+      regionId: form.regionId,
+      relation: form.relation,
+      createdAt: existing?.createdAt ?? Date.now(),
+    });
     router.back();
   };
   const remove = () => {
@@ -58,7 +74,19 @@ export default function PersonEdit() {
             </View>
           </Card>
         ) : null}
-        {existing ? <Button title="궁합 카드 공유하기" kind="kakao" onPress={() => router.push({ pathname: '/share', params: { type: 'compat', id: existing.id } })} /> : null}
+        {existing ? (
+          <Button
+            title="궁합 카드 공유하기"
+            kind="kakao"
+            chevron
+            onPress={() =>
+              router.push({
+                pathname: '/share',
+                params: { type: 'compat', id: existing.id },
+              })
+            }
+          />
+        ) : null}
         <BirthForm value={form} onChange={setForm} mode="person" />
         {error ? (
           <Txt size={14} color={colors.danger} weight="bold">

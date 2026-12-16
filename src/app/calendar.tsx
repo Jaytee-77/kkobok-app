@@ -8,7 +8,7 @@ import { useApp } from '@/lib/state';
 
 // Lv.4 보상: 월간 운세 달력
 export default function CalendarScreen() {
-  const { me, saju, settings, age, data, todayKey } = useApp();
+  const { me, saju, settings, age, todayKey } = useApp();
   const [offset, setOffset] = useState(0);
   const first = useMemo(() => {
     const [y, mo] = todayKey.split('-').map(Number);
@@ -37,7 +37,13 @@ export default function CalendarScreen() {
 
   return (
     <Screen header={<BackHeader title="월간 운세 달력" />}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
         <Pressable accessibilityRole="button" accessibilityLabel="이전 달" onPress={() => setOffset(offset - 1)} style={{ padding: 10 }}>
           <Txt size={18}>‹</Txt>
         </Pressable>
@@ -65,14 +71,23 @@ export default function CalendarScreen() {
           const bg = f.score >= 85 ? colors.goldTint : f.score < 60 ? colors.dangerTint : colors.white;
           return (
             <View key={k} style={{ width: `${100 / 7}%`, height: 58, padding: 2 }}>
-              <View style={{ flex: 1, borderRadius: 10, backgroundColor: bg, borderWidth: isToday ? 2 : 1, borderColor: isToday ? colors.pine : colors.lineSoft, alignItems: 'center', justifyContent: 'center' }}>
+              <View
+                style={{
+                  flex: 1,
+                  borderRadius: 10,
+                  backgroundColor: bg,
+                  borderWidth: isToday ? 2 : 1,
+                  borderColor: isToday ? colors.pine : colors.lineSoft,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
                 <Txt size={12} color={colors.muted} lh={16}>
                   {d.getDate()}
                 </Txt>
                 <Txt size={14} weight="bold" lh={18}>
                   {f.score}
                 </Txt>
-                {data.diary[k] ? <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: colors.pine }} /> : null}
               </View>
             </View>
           );
@@ -84,13 +99,10 @@ export default function CalendarScreen() {
         </Txt>
         {best.map(({ d, f }) => (
           <Txt key={dateKey(d)} size={14}>
-            {d.getMonth() + 1}월 {d.getDate()}일 · {f.score}점 · {f.areas.find((a) => a.area === f.topArea.area)?.label}운
+            {d.getMonth() + 1}월 {d.getDate()}일 · {f.score}점 · {f.areas.find((a) => a.area === f.topArea.area)?.label} 운
           </Txt>
         ))}
       </Card>
-      <Txt size={12} color={colors.muted}>
-        초록 점은 한 줄 기록을 남긴 날이에요.
-      </Txt>
     </Screen>
   );
 }

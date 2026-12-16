@@ -1,4 +1,4 @@
-import { AREA_LABEL, AREA_TEXT, GOD_PROFILE, HINT_BY_TOP_AREA, LUCKY, SLOT_TEXT, WEATHER_BY_SCORE, type Area, type Level } from '@/content/texts';
+import { AREA_LABEL, AREA_TEXT, DEEP_CLOSING, GOD_PROFILE, HINT_BY_TOP_AREA, LUCKY, SLOT_TEXT, WEATHER_BY_SCORE, type Area, type Level } from '@/content/texts';
 import { dayGanji, getHeavenlyStemElement, getTenGod, hourGanji, type EarthlyBranch, type FiveElement, type SajuResult, type TenGod } from './saju';
 import type { Settings } from './types';
 
@@ -13,7 +13,7 @@ export function hash(s: string): number {
   }
   return h >>> 0;
 }
-const pick = <T,>(arr: T[], seed: number) => arr[seed % arr.length];
+const pick = <T>(arr: T[], seed: number) => arr[seed % arr.length];
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
 export function dateKey(d: Date) {
@@ -36,8 +36,7 @@ const SIX_CLASH: [EarthlyBranch, EarthlyBranch][] = [
   ['진', '술'],
   ['사', '해'],
 ];
-const isPair = (list: [EarthlyBranch, EarthlyBranch][], a: EarthlyBranch, b: EarthlyBranch) =>
-  list.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+const isPair = (list: [EarthlyBranch, EarthlyBranch][], a: EarthlyBranch, b: EarthlyBranch) => list.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
 export function branchRelation(a: EarthlyBranch, b: EarthlyBranch): 'harmony' | 'clash' | 'same' | 'none' {
   if (a === b) return 'same';
@@ -46,15 +45,38 @@ export function branchRelation(a: EarthlyBranch, b: EarthlyBranch): 'harmony' | 
   return 'none';
 }
 
-const GENERATES: Record<FiveElement, FiveElement> = { 목: '화', 화: '토', 토: '금', 금: '수', 수: '목' };
-const CONTROLS: Record<FiveElement, FiveElement> = { 목: '토', 토: '수', 수: '화', 화: '금', 금: '목' };
+const GENERATES: Record<FiveElement, FiveElement> = {
+  목: '화',
+  화: '토',
+  토: '금',
+  금: '수',
+  수: '목',
+};
+const CONTROLS: Record<FiveElement, FiveElement> = {
+  목: '토',
+  토: '수',
+  수: '화',
+  화: '금',
+  금: '목',
+};
 
 export function levelOf(score: number): Level {
   return score >= 78 ? 'good' : score >= 60 ? 'normal' : 'caution';
 }
 
-export type AreaResult = { area: Area; label: string; score: number; level: Level; text: string };
-export type SlotResult = { key: 'morning' | 'afternoon' | 'evening'; label: string; level: Level; text: string };
+export type AreaResult = {
+  area: Area;
+  label: string;
+  score: number;
+  level: Level;
+  text: string;
+};
+export type SlotResult = {
+  key: 'morning' | 'afternoon' | 'evening';
+  label: string;
+  level: Level;
+  text: string;
+};
 export type DailyFortune = {
   dateKey: string;
   ganji: { korean: string; hanja: string };
@@ -67,7 +89,16 @@ export type DailyFortune = {
   areas: AreaResult[];
   topArea: AreaResult;
   slots: SlotResult[];
-  lucky: { element: FiveElement; colorName: string; color: string; number: number; direction: string; food: string; keyword: string };
+  lucky: {
+    element: FiveElement;
+    colorName: string;
+    color: string;
+    number: number;
+    direction: string;
+    food: string;
+    foodEmoji: string;
+    keyword: string;
+  };
   hint: string;
 };
 
@@ -91,11 +122,18 @@ export function dailyFortune(profileId: string, saju: SajuResult, date: Date, to
     const noise = (hash(`${seed}|${area}`) % 13) - 6;
     const score = clamp(Math.round(64 + gp.mod[area] + relMod + noise), 35, 97);
     const level = levelOf(score);
-    return { area, label: AREA_LABEL[area], score, level, text: pick(AREA_TEXT[area][level], seed + i) };
+    return {
+      area,
+      label: AREA_LABEL[area],
+      score,
+      level,
+      text: pick(AREA_TEXT[area][level], seed + i),
+    };
   });
   const avg = areas.reduce((s, a) => s + a.score, 0) / areas.length;
   const score = clamp(Math.round(avg + gp.base * 0.6 + 6), 40, 98);
   const topArea = [...areas].sort((a, b) => b.score - a.score)[0];
+  const lowArea = [...areas].sort((a, b) => a.score - b.score)[0];
 
   const slots: SlotResult[] = SLOTS.map((s, i) => {
     const hg = hourGanji(date, s.hour);
@@ -103,7 +141,12 @@ export function dailyFortune(profileId: string, saju: SajuResult, date: Date, to
     const hRel = branchRelation(hg.branch, saju.day.branch);
     const sc = 66 + GOD_PROFILE[hgod].base * 1.6 + (hRel === 'harmony' ? 8 : hRel === 'clash' ? -12 : 0) + ((hash(`${seed}|slot${i}`) % 9) - 4);
     const level = levelOf(sc);
-    return { key: s.key, label: s.label, level, text: pick(SLOT_TEXT[level], seed + i * 7) };
+    return {
+      key: s.key,
+      label: s.label,
+      level,
+      text: pick(SLOT_TEXT[level], seed + i * 7),
+    };
   });
 
   // 행운 오행: 내 사주에 가장 부족한 기운. 오늘 일진이 이미 그 기운이면 그 기운이 낳는 기운으로.
@@ -122,7 +165,7 @@ export function dailyFortune(profileId: string, saju: SajuResult, date: Date, to
     score,
     weather: WEATHER_BY_SCORE(score),
     summary: pick(tone === 'friend' ? gp.friend : gp.basic, seed),
-    deep: pick(gp.deep, seed >> 3),
+    deep: `${pick(gp.deep, seed >>> 3)} ${DEEP_CLOSING[lowArea.area]}`,
     areas,
     topArea,
     slots,
@@ -132,10 +175,54 @@ export function dailyFortune(profileId: string, saju: SajuResult, date: Date, to
       color: L.color,
       number: L.numbers[seed % 2],
       direction: L.direction,
-      food: pick(L.foods, seed >> 5),
+      food: pick(L.foods, seed >>> 5)[0],
+      foodEmoji: pick(L.foods, seed >>> 5)[1],
       keyword: L.keyword,
     },
     hint: HINT_BY_TOP_AREA[topArea.area],
+  };
+}
+
+/** 점수 → 꼬복이 표정 5단계 */
+export type Mood5 = 'great' | 'good' | 'okay' | 'low' | 'bad';
+export function mood5(score: number): Mood5 {
+  return score >= 85 ? 'great' : score >= 72 ? 'good' : score >= 58 ? 'okay' : score >= 45 ? 'low' : 'bad';
+}
+export const MOOD5_LABEL: Record<Mood5, string> = {
+  great: '아주 좋음',
+  good: '좋음',
+  okay: '보통',
+  low: '조심',
+  bad: '많이 조심',
+};
+
+export type ScoreHistory = {
+  avg: number;
+  yesterday: number;
+  areaAvg: Record<Area, number>;
+  areaYesterday: Record<Area, number>;
+};
+
+/** 최근 30일(오늘 제외) 평균과 어제 점수. 운세는 날짜·사람마다 정해져 있어 기록 없이도 다시 계산할 수 있어요. */
+export function scoreHistory(profileId: string, saju: SajuResult, date: Date, days = 30): ScoreHistory {
+  const sum: Record<Area, number> = { money: 0, love: 0, work: 0, health: 0 };
+  let total = 0;
+  let y: DailyFortune | null = null;
+  for (let i = 1; i <= days; i++) {
+    const d = new Date(date);
+    d.setDate(d.getDate() - i);
+    const f = dailyFortune(profileId, saju, d);
+    if (i === 1) y = f;
+    total += f.score;
+    f.areas.forEach((a) => (sum[a.area] += a.score));
+  }
+  const areaAvg = Object.fromEntries(AREAS.map((a) => [a, Math.round(sum[a] / days)])) as Record<Area, number>;
+  const areaYesterday = Object.fromEntries(y!.areas.map((a) => [a.area, a.score])) as Record<Area, number>;
+  return {
+    avg: Math.round(total / days),
+    yesterday: y!.score,
+    areaAvg,
+    areaYesterday,
   };
 }
 

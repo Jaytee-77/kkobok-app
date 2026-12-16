@@ -56,27 +56,39 @@ export async function showAdPrivacyOptions(): Promise<boolean> {
   }
 }
 
-/** 보상형 광고를 보여 주고, 끝까지 보면 true */
+/**
+ * 보상형 광고를 보여 주고, 끝까지 보면 true.
+ * 광고를 불러오지 못하면(재고 없음·오프라인·8초 초과) 사용자를 막지 않도록 true.
+ * 사용자가 중간에 닫으면 false.
+ */
 export function showRewarded(): Promise<boolean> {
   const m = adsModule();
   const unit = rewardedUnitId();
   if (!m || !unit) return Promise.resolve(true);
   return new Promise((resolve) => {
     let earned = false;
+    let shown = false;
+    let done = false;
+    const finish = (v: boolean) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      subs.forEach((u: () => void) => u());
+      resolve(v);
+    };
+    const timer = setTimeout(() => !shown && finish(true), 8000);
     const ad = m.RewardedAd.createForAdRequest(unit);
     const subs = [
-      ad.addAdEventListener(m.RewardedAdEventType.LOADED, () => ad.show()),
+      ad.addAdEventListener(m.RewardedAdEventType.LOADED, () => {
+        if (done) return;
+        shown = true;
+        ad.show();
+      }),
       ad.addAdEventListener(m.RewardedAdEventType.EARNED_REWARD, () => {
         earned = true;
       }),
-      ad.addAdEventListener(m.AdEventType.CLOSED, () => {
-        subs.forEach((u: () => void) => u());
-        resolve(earned);
-      }),
-      ad.addAdEventListener(m.AdEventType.ERROR, () => {
-        subs.forEach((u: () => void) => u());
-        resolve(false);
-      }),
+      ad.addAdEventListener(m.AdEventType.CLOSED, () => finish(earned)),
+      ad.addAdEventListener(m.AdEventType.ERROR, () => finish(true)),
     ];
     ad.load();
   });

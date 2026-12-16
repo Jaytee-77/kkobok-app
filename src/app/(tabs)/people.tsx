@@ -3,7 +3,7 @@ import React, { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { Kkobok } from '@/components/Kkobok';
-import { Button, Card, Screen, Txt } from '@/components/ui';
+import { Button, Card, Chevron, Screen, Txt } from '@/components/ui';
 import { colors, elementColors } from '@/constants/theme';
 import { track } from '@/lib/analytics';
 import { compatibility, dailyFortune, todayMatch } from '@/lib/fortune';
@@ -30,7 +30,13 @@ export default function People() {
 
   return (
     <Screen contentStyle={{ paddingTop: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
         <View>
           <Txt serif size={26}>
             나의 사람들
@@ -40,7 +46,19 @@ export default function People() {
           </Txt>
         </View>
         {people.length < 10 ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="사람 추가" onPress={() => router.push('/person-edit')} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.pine, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="사람 추가"
+            onPress={() => router.push('/person-edit')}
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 22,
+              backgroundColor: colors.pine,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <Svg width={20} height={20} viewBox="0 0 24 24">
               <Path d="M12 5v14M5 12h14" stroke="#FFFFFF" strokeWidth={2.5} strokeLinecap="round" />
             </Svg>
@@ -87,18 +105,46 @@ export default function People() {
                 router.push({ pathname: '/person-edit', params: { id: p.id } });
               }}
             >
-              <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
-                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: el.bg, alignItems: 'center', justifyContent: 'center' }}>
+              <Card
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: 14,
+                }}
+              >
+                <View
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 24,
+                    backgroundColor: el.bg,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
                   <Txt serif size={20} color={el.fg}>
                     {p.name.slice(0, 1)}
                   </Txt>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      gap: 6,
+                      alignItems: 'center',
+                    }}
+                  >
                     <Txt size={16} weight="bold">
                       {p.name}
                     </Txt>
-                    <View style={{ backgroundColor: '#F3EBDD', borderRadius: 6, paddingHorizontal: 6 }}>
+                    <View
+                      style={{
+                        backgroundColor: '#F3EBDD',
+                        borderRadius: 6,
+                        paddingHorizontal: 6,
+                      }}
+                    >
                       <Txt size={12} color={colors.muted}>
                         {p.relation ?? '기타'}
                       </Txt>
@@ -117,12 +163,25 @@ export default function People() {
                     {compat.score}
                   </Txt>
                 </View>
+                <Chevron />
               </Card>
             </Pressable>
           );
         })}
         {people.length < 10 ? (
-          <Pressable accessibilityRole="button" onPress={() => router.push('/person-edit')} style={{ height: 60, borderRadius: 18, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#C9BFAA', alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/person-edit')}
+            style={{
+              height: 60,
+              borderRadius: 18,
+              borderWidth: 1.5,
+              borderStyle: 'dashed',
+              borderColor: '#C9BFAA',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <Txt size={15} color={colors.muted}>
               + 사람 추가 · 생일만 알면 돼요
             </Txt>
@@ -130,7 +189,19 @@ export default function People() {
         ) : null}
       </View>
 
-      {best ? <Button title="궁합 카드 카카오톡으로 보내기" kind="kakao" onPress={() => router.push({ pathname: '/share', params: { type: 'compat', id: best.p.id } })} /> : null}
+      {best ? (
+        <Button
+          title="궁합 카드 카카오톡으로 보내기"
+          kind="kakao"
+          chevron
+          onPress={() =>
+            router.push({
+              pathname: '/share',
+              params: { type: 'compat', id: best.p.id },
+            })
+          }
+        />
+      ) : null}
 
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
         <Svg width={16} height={16} viewBox="0 0 24 24" style={{ marginTop: 3 }}>
