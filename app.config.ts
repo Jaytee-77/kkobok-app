@@ -66,6 +66,8 @@ const config: ExpoConfig = {
       'expo-notifications',
       {
         icon: './assets/images/notification-icon.png',
+        // 알림 오른쪽(또는 왼쪽)에 크게 보이는 꼬복이 얼굴 (Android)
+        largeIcon: './assets/images/notification-large-icon.png',
         color: '#2F6F5E',
       },
     ],
