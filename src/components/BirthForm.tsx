@@ -64,6 +64,11 @@ const fieldStyle = {
   borderRadius: 14,
   backgroundColor: colors.white,
   paddingHorizontal: 12,
+  // Android: Noto Sans KR은 글꼴 여백이 커서 높이가 정해진 입력칸에서 글자(예시 문구 포함)가 위로 밀려 잘려요.
+  // 글꼴 여백과 기본 세로 여백을 없애고 세로 가운데로 맞춰요.
+  includeFontPadding: false,
+  paddingVertical: 0,
+  textAlignVertical: 'center',
   fontFamily: fonts.sans,
   fontSize: 16,
   color: colors.ink,

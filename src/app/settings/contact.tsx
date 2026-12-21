@@ -116,7 +116,7 @@ export default function Contact() {
           placeholderTextColor="#A39C90"
           style={{
             minHeight: 130,
-            textAlignVertical: 'top',
+            textAlignVertical: 'top', includeFontPadding: false,
             borderWidth: 1.5,
             borderColor: colors.field,
             borderRadius: 14,
