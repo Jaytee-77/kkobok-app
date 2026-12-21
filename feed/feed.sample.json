@@ -1,10 +1,77 @@
 {
   "updatedAt": "2026-12-14T00:00:00.000Z",
   "items": [
-    { "id": "sample-green-1", "partner": "coupang", "keyword": "green", "title": "[예시] 초록 텀블러 500ml", "priceText": "12,900원", "url": "https://link.coupang.com/a/EXAMPLE" },
-    { "id": "sample-red-1", "partner": "coupang", "keyword": "red", "title": "[예시] 레드 반지갑", "priceText": "19,800원", "url": "https://link.coupang.com/a/EXAMPLE" },
-    { "id": "sample-yellow-1", "partner": "adpick", "keyword": "yellow", "title": "[예시] 노란 장우산", "priceText": "15,000원", "url": "https://adpick.co.kr/EXAMPLE" },
-    { "id": "sample-white-1", "partner": "coupang", "keyword": "white", "title": "[예시] 화이트 무드등", "priceText": "22,000원", "url": "https://link.coupang.com/a/EXAMPLE" },
-    { "id": "sample-navy-1", "partner": "adpick", "keyword": "navy", "title": "[예시] 네이비 카드지갑", "priceText": "9,900원", "url": "https://adpick.co.kr/EXAMPLE" }
+    {
+      "id": "sample-green-1",
+      "partner": "coupang",
+      "keyword": "green",
+      "title": "[예시] 초록 텀블러 500ml",
+      "priceText": "12,900원",
+      "url": "https://link.coupang.com/a/EXAMPLE"
+    },
+    {
+      "id": "sample-red-1",
+      "partner": "coupang",
+      "keyword": "red",
+      "title": "[예시] 레드 반지갑",
+      "priceText": "19,800원",
+      "url": "https://link.coupang.com/a/EXAMPLE"
+    },
+    {
+      "id": "sample-yellow-1",
+      "partner": "adpick",
+      "keyword": "yellow",
+      "title": "[예시] 노란 장우산",
+      "priceText": "15,000원",
+      "url": "https://adpick.co.kr/EXAMPLE"
+    },
+    {
+      "id": "sample-white-1",
+      "partner": "coupang",
+      "keyword": "white",
+      "title": "[예시] 화이트 무드등",
+      "priceText": "22,000원",
+      "url": "https://link.coupang.com/a/EXAMPLE"
+    },
+    {
+      "id": "sample-navy-1",
+      "partner": "adpick",
+      "keyword": "navy",
+      "title": "[예시] 네이비 카드지갑",
+      "priceText": "9,900원",
+      "url": "https://adpick.co.kr/EXAMPLE"
+    },
+    {
+      "id": "sample-food-1",
+      "partner": "coupang",
+      "keyword": "food:따뜻한 국물",
+      "title": "[예시] 사골곰탕 500g x 3",
+      "priceText": "8,900원",
+      "url": "https://link.coupang.com/a/EXAMPLE"
+    },
+    {
+      "id": "sample-food-2",
+      "partner": "coupang",
+      "keyword": "food:녹차",
+      "title": "[예시] 제주 녹차 티백 50개입",
+      "priceText": "6,500원",
+      "url": "https://link.coupang.com/a/EXAMPLE"
+    },
+    {
+      "id": "sample-num-7",
+      "partner": "coupang",
+      "keyword": "num:7",
+      "title": "[예시] 견과 7개입 선물세트",
+      "priceText": "13,900원",
+      "url": "https://link.coupang.com/a/EXAMPLE"
+    },
+    {
+      "id": "sample-red-2",
+      "partner": "coupang",
+      "keyword": "red",
+      "title": "[예시] 레드 립밤",
+      "priceText": "4,900원",
+      "url": "https://link.coupang.com/a/EXAMPLE"
+    }
   ]
 }

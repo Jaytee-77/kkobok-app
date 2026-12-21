@@ -7,7 +7,7 @@
 //   ADPICK_FEED_URL (선택)                  애드픽 쇼핑 피드 주소를 바꾸고 싶을 때
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { BASE, coupang, coupangEnabled, sleep } from './coupang.mjs';
-import { KEYWORDS } from './keywords.mjs';
+import { FOODS, KEYWORDS, NUMBERS } from './keywords.mjs';
 
 const OUT = process.env.FEED_OUT ?? 'feed/feed.json';
 const PER_KEYWORD = 4;
@@ -15,29 +15,35 @@ const items = [];
 
 // 1) 쿠팡: 검색 API 결과의 productUrl에는 이미 내 제휴 추적이 붙어 있습니다.
 //    subId로 노출 위치(today_detail)를 나눠 정산 리포트와 맞춰 봅니다.
+async function searchCoupang(keyword, query, limit) {
+  try {
+    const qs = new URLSearchParams({ keyword: query, limit: String(limit), subId: 'kkobok_today' }).toString();
+    const json = await coupang('GET', `${BASE}/products/search?${qs}`);
+    for (const p of json.data?.productData ?? []) {
+      items.push({
+        id: `c${p.productId}`,
+        partner: 'coupang',
+        keyword,
+        title: p.productName,
+        image: p.productImage,
+        priceText: p.productPrice ? `${Number(p.productPrice).toLocaleString('ko-KR')}원` : undefined,
+        url: p.productUrl,
+      });
+    }
+  } catch (e) {
+    console.warn(`쿠팡 ${keyword}: ${e.message}`);
+  }
+  await sleep(7000); // 검색 API 분당 호출 제한 대비
+}
+
 async function fromCoupang() {
   if (!coupangEnabled) return console.log('쿠팡 키가 없어 건너뜀');
-  for (const [keyword, queries] of Object.entries(KEYWORDS)) {
-    const q = queries[new Date().getDate() % queries.length];
-    try {
-      const qs = new URLSearchParams({ keyword: q, limit: String(PER_KEYWORD), subId: 'kkobok_today' }).toString();
-      const json = await coupang('GET', `${BASE}/products/search?${qs}`);
-      for (const p of json.data?.productData ?? []) {
-        items.push({
-          id: `c${p.productId}`,
-          partner: 'coupang',
-          keyword,
-          title: p.productName,
-          image: p.productImage,
-          priceText: p.productPrice ? `${Number(p.productPrice).toLocaleString('ko-KR')}원` : undefined,
-          url: p.productUrl,
-        });
-      }
-    } catch (e) {
-      console.warn(`쿠팡 ${keyword}: ${e.message}`);
-    }
-    await sleep(7000); // 검색 API 분당 호출 제한 대비
-  }
+  const day = new Date().getDate();
+  // 행운색: 3개 이상 있어야 음식·숫자 상품이 없는 날에도 카드 3칸을 채울 수 있어요
+  for (const [keyword, queries] of Object.entries(KEYWORDS)) await searchCoupang(keyword, queries[day % queries.length], PER_KEYWORD);
+  // 행운 음식·숫자: 칸마다 하나만 쓰므로 조금만
+  for (const [food, query] of Object.entries(FOODS)) await searchCoupang(`food:${food}`, query, 2);
+  for (const [n, query] of Object.entries(NUMBERS)) await searchCoupang(`num:${n}`, query, 2);
 }
 
 // 2) 애드픽 쇼핑메이트: 회원 코드로 받는 공개 쇼핑 피드. 1분에 한 번 이하로만 호출합니다.

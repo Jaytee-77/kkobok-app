@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeSaju, formatMinutes } from '../src/lib/saju';
 import { dailyFortune, compatibility, hash, mood5, scoreHistory } from '../src/lib/fortune';
+import { pickLuckySlots } from '../src/lib/luckySlots';
 import { levelFor, nextLevel } from '../src/lib/growth';
 import type { Profile } from '../src/lib/types';
 import { defaultSettings } from '../src/lib/types';
@@ -78,4 +79,17 @@ test('30일 평균·어제 점수', () => {
   assert.ok(h.avg >= 40 && h.avg <= 98);
   assert.deepEqual(mood5(90), 'great');
   assert.deepEqual(mood5(40), 'bad');
+});
+
+test('행운템 3칸: 색·음식·숫자, 모자라면 행운색으로 채우고 중복 없음', () => {
+  const mk = (id: string, keyword: string) => ({ id, partner: 'coupang' as const, keyword, title: id, url: 'https://x.test/' + id });
+  const feed = { updatedAt: '', items: [mk('r1', 'red'), mk('r2', 'red'), mk('r3', 'red'), mk('f1', 'food:녹차'), mk('n1', 'num:7')] };
+  const lucky = { keyword: 'red', colorName: '홍시색', food: '녹차', number: 7 };
+  const s = pickLuckySlots(feed, lucky, 'seed');
+  assert.deepEqual(s.map((x) => x.tone), ['color', 'food', 'number']);
+  const noExtra = pickLuckySlots(feed, { ...lucky, food: '두부', number: 3 }, 'seed');
+  assert.equal(noExtra.length, 3);
+  assert.equal(new Set(noExtra.map((x) => x.product.id)).size, 3);
+  assert.deepEqual(pickLuckySlots(feed, lucky, 'seed'), s); // 같은 날·같은 사람이면 같은 결과
+  assert.deepEqual(pickLuckySlots(null, lucky, 'seed'), []);
 });

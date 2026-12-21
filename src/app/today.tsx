@@ -228,7 +228,7 @@ export default function Today() {
             </View>
           </View>
 
-          <ShopCard keyword={today.lucky.keyword} colorName={today.lucky.colorName} seedKey={`${me.id}|${todayKey}`} placement="today_detail" />
+          <ShopCard lucky={today.lucky} seedKey={`${me.id}|${todayKey}`} placement="today_detail" />
 
           <Card tone="ink" style={{ gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

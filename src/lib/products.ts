@@ -1,13 +1,18 @@
 import { FEED_URL } from '@/config';
 import { getCache, setCache } from './storage';
-import { hash } from './fortune';
 
 // 쇼핑 추천(CPS) 상품은 예약 작업(GitHub Actions)이 만든 정적 JSON을 하루 한 번 받아 씁니다.
 // 앱에는 API 키가 없고, 상품·제휴 링크는 미리 발급되어 JSON에 들어 있습니다.
 export type Product = {
   id: string;
   partner: 'coupang' | 'adpick';
-  keyword: string; // 행운색 키워드: green | red | yellow | white | navy
+  /**
+   * 어떤 행운에 맞춘 상품인지
+   * - 행운색: green | red | yellow | white | navy
+   * - 행운 음식: food:음식이름 (예: food:녹차)
+   * - 행운 숫자: num:숫자 (예: num:7)
+   */
+  keyword: string;
   title: string;
   image?: string;
   priceText?: string;
@@ -33,9 +38,4 @@ export async function loadFeed(force = false): Promise<Feed | null> {
   }
 }
 
-export function pickProduct(feed: Feed | null, keyword: string, seedKey: string): Product | null {
-  if (!feed) return null;
-  const list = feed.items.filter((p) => p.keyword === keyword && /^https:\/\//.test(p.url));
-  if (!list.length) return null;
-  return list[hash(seedKey) % list.length];
-}
+export { pickLuckySlots, pickProduct, type LuckySlot } from './luckySlots';
