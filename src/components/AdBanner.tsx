@@ -1,14 +1,16 @@
 import React from 'react';
 import { View } from 'react-native';
 import { colors } from '@/constants/theme';
-import { adsModule, bannerUnitId } from '@/lib/ads';
+import { adsModule, bannerUnitId, useAdsReady } from '@/lib/ads';
 import { Txt } from './ui';
 
 /** 애드몹 배너. 개발 빌드가 아닌 곳(Expo Go·웹)에서는 자리만 표시합니다. */
 export function AdBanner() {
+  const ready = useAdsReady();
   const m = adsModule();
   const unit = bannerUnitId();
   if (m && unit) {
+    if (!ready) return null;
     const { BannerAd, BannerAdSize } = m;
     return (
       <View style={{ alignItems: 'center' }}>

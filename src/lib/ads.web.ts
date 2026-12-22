@@ -5,7 +5,12 @@ export function adsModule(): null {
 export function bannerUnitId(): string | null {
   return null;
 }
-export async function initAds() {}
+export function useAdsReady() {
+  return false;
+}
+export function initAds(): Promise<boolean> {
+  return Promise.resolve(false);
+}
 export async function showAdPrivacyOptions(): Promise<boolean> {
   return false;
 }

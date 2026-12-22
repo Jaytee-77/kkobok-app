@@ -21,6 +21,8 @@ jobs:
           ADPICK_AFFID: ${{ secrets.ADPICK_AFFID }}
           ADPICK_FEED_URL: ${{ secrets.ADPICK_FEED_URL }}
           REQUIRE_ITEMS: '1'
+      - name: app-ads.txt 만들기 (애드몹 소유권 확인)
+        run: node scripts/actions/app-ads.mjs
       - name: Cloudflare Pages에 올리기
         uses: cloudflare/wrangler-action@v3
         with:
