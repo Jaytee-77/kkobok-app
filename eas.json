@@ -3,7 +3,8 @@
   "build": {
     "development": { "developmentClient": true, "distribution": "internal", "android": { "buildType": "apk" } },
     "preview": { "distribution": "internal", "android": { "buildType": "apk" } },
-    "production": { "autoIncrement": true }
+    "production": { "autoIncrement": true, "env": { "ADS_LIVE": "1" } },
+    "closed-test": { "extends": "production", "env": { "ADS_LIVE": "0" } }
   },
   "submit": { "production": {} }
 }

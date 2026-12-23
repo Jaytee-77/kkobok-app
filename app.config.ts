@@ -10,9 +10,30 @@ const hasAndroidFirebase = fs.existsSync(path.join(__dirname, androidFirebaseFil
 const hasIosFirebase = fs.existsSync(path.join(__dirname, iosFirebaseFile));
 const firebaseEnabled = hasAndroidFirebase || hasIosFirebase;
 
-// 애드몹 앱 ID. 출시 전 실제 값으로 바꾸세요. 기본값은 Google 공식 샘플(테스트) 앱 ID입니다.
-const ADMOB_ANDROID_APP_ID = process.env.ADMOB_ANDROID_APP_ID ?? 'ca-app-pub-3940256099942544~3347511713';
-const ADMOB_IOS_APP_ID = process.env.ADMOB_IOS_APP_ID ?? 'ca-app-pub-3940256099942544~1458002511';
+// 애드몹 ID는 admob.json 한 곳에서 관리합니다.
+// ADS_LIVE=1 로 만든 빌드(eas.json › production)만 실제 광고를 쓰고, 나머지는 모두 Google 공식 테스트 광고를 씁니다.
+type AdmobIds = { appId: string | null; banner: string | null; rewarded: string | null };
+const admobIds: Record<'android' | 'ios', AdmobIds> = JSON.parse(fs.readFileSync(path.join(__dirname, 'admob.json'), 'utf8'));
+const adsLive = process.env.ADS_LIVE === '1';
+const TEST_PUBLISHER = '3940256099942544';
+
+function assertLiveIds(platform: 'android' | 'ios') {
+  const { appId, banner, rewarded } = admobIds[platform];
+  const app = /^ca-app-pub-(\d{16})~\d{10}$/.exec(appId ?? '');
+  const units = [banner, rewarded].map((u) => /^ca-app-pub-(\d{16})\/\d{10}$/.exec(u ?? ''));
+  const fail = (why: string) => {
+    throw new Error(`admob.json › ${platform}: ${why}`);
+  };
+  if (!app) fail('appId가 비었거나 형식이 달라요. 앱 ID에는 물결표(~)가 들어가요.');
+  if (units.some((u) => !u)) fail('banner 또는 rewarded가 비었거나 형식이 달라요. 광고 단위 ID에는 빗금(/)이 들어가요.');
+  if (app![1] === TEST_PUBLISHER) fail('테스트 ID로는 출시용 빌드를 만들 수 없어요.');
+  if (units.some((u) => u![1] !== app![1])) fail('앱 ID와 광고 단위 ID의 게시자 번호가 서로 달라요.');
+  if (banner === rewarded) fail('banner와 rewarded에 같은 ID가 들어 있어요.');
+}
+if (adsLive) assertLiveIds(process.env.EAS_BUILD_PLATFORM === 'ios' ? 'ios' : 'android');
+
+const ADMOB_ANDROID_APP_ID = (adsLive && admobIds.android.appId) || `ca-app-pub-${TEST_PUBLISHER}~3347511713`;
+const ADMOB_IOS_APP_ID = (adsLive && admobIds.ios.appId) || `ca-app-pub-${TEST_PUBLISHER}~1458002511`;
 
 const config: ExpoConfig = {
   name: '꼬복이 운세',
@@ -99,6 +120,8 @@ const config: ExpoConfig = {
   ],
   extra: {
     firebaseEnabled,
+    // null 이면 앱이 테스트 광고 단위를 씁니다.
+    adUnits: adsLive ? { android: admobIds.android, ios: admobIds.ios } : null,
   },
   experiments: {
     typedRoutes: true,

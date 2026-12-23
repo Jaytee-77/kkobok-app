@@ -28,8 +28,7 @@ npm i -g eas-cli && eas build --profile development --platform android
 
 | 항목 | 위치 | 지금 상태 |
 | --- | --- | --- |
-| AdMob 앱 ID | 환경변수 `ADMOB_ANDROID_APP_ID`, `ADMOB_IOS_APP_ID` (EAS Secret 권장) | 구글 테스트 ID |
-| AdMob 광고 단위 ID | `src/config.ts` › `ADMOB_UNITS` | `null` → 테스트 광고 |
+| AdMob ID (앱·배너·보상형) | `admob.json` | `null` → 테스트 광고 |
 | Firebase 설정 파일 | 프로젝트 루트에 `google-services.json`, `GoogleService-Info.plist` | 없음 → 통계 꺼짐 (파일을 넣으면 자동으로 켜짐) |
 | 피드 주소 | `src/config.ts` › `FEED_URL` | `https://kkobok-feed.pages.dev/feed.json` |
 | 스토어 링크 | `src/config.ts` › `PLAY_STORE_URL`, `APP_STORE_URL` | 패키지명 기준 / 빈 자리 |
@@ -38,6 +37,18 @@ npm i -g eas-cli && eas build --profile development --platform android
 | 패키지명 | `app.config.ts` › `com.kkobok.fortune` | 원하는 이름으로 바꾸기 |
 
 Firebase 설정 파일은 `.gitignore`에 들어 있어요. EAS 빌드에서는 [파일 환경변수](https://docs.expo.dev/eas/environment-variables/)로 넣어 주세요. `firebase.json`에서 광고 ID(adid)와 SSAID 수집은 꺼 두었어요.
+
+## 광고 (AdMob)
+
+| 빌드 | 광고 |
+| --- | --- |
+| Actions APK, `development`, `preview`, `closed-test` | 항상 테스트 광고 |
+| `production` | 실제 광고 (`admob.json`이 비었거나 틀리면 빌드가 멈춰요) |
+
+- 비공개 테스트에는 `eas build --profile closed-test`를 쓰고, 정식 출시 때 `production`으로 **새로 빌드**해서 올려요. 테스트 빌드를 그대로 프로덕션으로 승격하면 수익이 생기지 않아요.
+- 애드몹 › 개인 정보 보호 및 메시지에서 유럽 규정(GDPR) 메시지를 게시해 두세요. 메시지가 없으면 동의 확인이 실패해 광고가 나오지 않을 수 있어요.
+- `feed.yml`이 `app-ads.txt`를 피드 사이트에 함께 올려요. Play Console의 개발자 웹사이트를 피드 사이트 주소로 적어야 확인돼요.
+- 내 폰에서 실제 광고를 직접 누르지 마세요. 무효 트래픽으로 계정이 제한될 수 있어요.
 
 ## CPS 피드와 정산 리포트 (GitHub Actions)
 
