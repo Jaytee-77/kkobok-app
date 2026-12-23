@@ -1,5 +1,6 @@
 // ⚠️ [테스트 전용] 출시 전에 이 파일과 설정 화면의 <DebugTools /> 한 줄,
 //    types.ts·state.tsx의 debugAge 부분을 함께 지워 주세요.
+import * as Application from 'expo-application';
 import * as Notifications from 'expo-notifications';
 import React, { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
@@ -43,7 +44,7 @@ export function DebugTools() {
   return (
     <View style={{ gap: 8 }}>
       <Txt size={13} weight="bold" color={colors.danger} style={{ paddingHorizontal: 4 }}>
-        🧪 테스트 도구 · 출시 전 삭제
+        🧪 테스트 도구 · test-{Application.nativeBuildVersion ?? '웹'} · 출시 전 삭제
       </Txt>
       <View
         style={{

@@ -169,7 +169,7 @@ export default function SettingsTab() {
         <Row title="개인정보처리방침" onPress={() => router.push('/settings/privacy')} />
         <Row title="이용약관" onPress={() => router.push('/settings/terms')} />
         <Row title="문의하기" onPress={() => router.push('/settings/contact')} />
-        <Row title="버전" value={Application.nativeApplicationVersion ?? '1.0.0'} last />
+        <Row title="버전" value={`${Application.nativeApplicationVersion ?? '1.0.0'} (${Application.nativeBuildVersion ?? '웹'})`} last />
       </Group>
 
       <TimeModal

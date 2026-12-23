@@ -53,6 +53,8 @@ const config: ExpoConfig = {
     },
   },
   android: {
+    // 테스트 APK는 빌드 번호를 넣어 새 버전이 확실히 덮어 설치되게 해요. 출시 빌드 번호는 EAS가 관리해요.
+    ...(process.env.TEST_BUILD_NUMBER ? { versionCode: Number(process.env.TEST_BUILD_NUMBER) } : {}),
     package: 'com.kkobok.fortune',
     adaptiveIcon: {
       backgroundColor: '#FBF7EE',

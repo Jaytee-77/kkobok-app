@@ -4,7 +4,7 @@ export type TimeText = { pm: boolean; h: string; m: string };
 const digits = (t: string) => t.replace(/[^0-9]/g, '').slice(0, 2);
 
 export function toTimeText(hour: number, minute: number): TimeText {
-  return { pm: hour >= 12, h: hour < 0 ? '' : String(hour % 12 || 12), m: minute < 0 ? '' : String(minute) };
+  return { pm: hour >= 12, h: hour < 0 ? '' : String(hour % 12 || 12), m: minute < 0 ? '' : String(minute).padStart(2, '0') };
 }
 
 /** 시 입력. 15처럼 24시간제로 적으면 오후 3시로 바꿔 주고, 24 이상은 무시해요. */

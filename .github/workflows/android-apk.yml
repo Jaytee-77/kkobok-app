@@ -31,6 +31,8 @@ jobs:
         run: npm ci
 
       - name: Android 네이티브 프로젝트 생성
+        env:
+          TEST_BUILD_NUMBER: ${{ github.run_number }}
         run: npx expo prebuild --platform android --no-install --clean
 
       - name: APK 빌드 (테스트 서명)

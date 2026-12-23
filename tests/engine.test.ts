@@ -142,6 +142,8 @@ test('태어난 시각 입력: 오전/오후, 자정·정오, 빈 칸과 0 구�
   assert.deepEqual(at(true, '07', '30'), { hour: 19, minute: 30 });
   assert.deepEqual(at(false, '15', '00'), { hour: 15, minute: 0 }); // 24시간제로 적어도 오후 3시
   assert.deepEqual(at(false, '7', ''), { hour: 7, minute: -1 });
+  assert.equal(typeMinute(blank, '00').m, '00');
+  assert.equal(toTimeText(7, 0).m, '00');
   assert.equal(typeHour({ ...blank, h: '2' }, '25').h, '2');
   for (let h = 0; h < 24; h++) assert.deepEqual(fromTimeText(toTimeText(h, 0)), { hour: h, minute: 0 });
 });
