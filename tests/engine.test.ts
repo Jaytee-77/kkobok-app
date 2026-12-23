@@ -1,3 +1,4 @@
+import { fromTimeText, toTimeText, typeHour, typeMinute } from '../src/lib/birthTime';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeSaju, formatMinutes } from '../src/lib/saju';
@@ -130,4 +131,17 @@ test('신년·월 운세 문장에 올해·이번 달이 남지 않음', () => {
     const text = JSON.stringify([yearFortune(`p${i}`, s, 2027), monthFortune(`p${i}`, s, 2027, 1 + (i % 12))]);
     assert.doesNotMatch(text, /올해|이번 달|이달|undefined|년는|년가 |년를/);
   }
+});
+
+test('태어난 시각 입력: 오전/오후, 자정·정오, 빈 칸과 0 구분', () => {
+  const blank = toTimeText(-1, -1);
+  assert.deepEqual(fromTimeText(blank), { hour: -1, minute: -1 });
+  const at = (pm: boolean, h: string, m: string) => fromTimeText(typeMinute(typeHour({ ...blank, pm }, h), m));
+  assert.deepEqual(at(false, '12', '0'), { hour: 0, minute: 0 });
+  assert.deepEqual(at(true, '12', '5'), { hour: 12, minute: 5 });
+  assert.deepEqual(at(true, '07', '30'), { hour: 19, minute: 30 });
+  assert.deepEqual(at(false, '15', '00'), { hour: 15, minute: 0 }); // 24시간제로 적어도 오후 3시
+  assert.deepEqual(at(false, '7', ''), { hour: 7, minute: -1 });
+  assert.equal(typeHour({ ...blank, h: '2' }, '25').h, '2');
+  for (let h = 0; h < 24; h++) assert.deepEqual(fromTimeText(toTimeText(h, 0)), { hour: h, minute: 0 });
 });

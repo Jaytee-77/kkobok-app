@@ -145,7 +145,7 @@ export default function Home() {
           <Button title={gate.unlocked ? '오늘의 운세 자세히 보기' : gate.busy ? '광고를 불러오는 중…' : '광고 보고 자세히 보기'} chevron disabled={gate.busy} onPress={gate.openDetail} style={{ alignSelf: 'stretch' }} />
           {!gate.unlocked ? (
             <Txt size={12} color={colors.muted} center>
-              광고는 하루 한 번만! 한 번 보면 오늘은 깊은 조언까지 계속 볼 수 있어요.
+              광고는 하루 한 번만! 한 번 보면 오늘은 깊은 조언과 신년·월운세까지 모두 볼 수 있어요.
             </Txt>
           ) : null}
           {askNotify ? (

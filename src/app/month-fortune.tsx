@@ -3,11 +3,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { AdBanner } from '@/components/AdBanner';
-import { Advice, AreaList, PeriodHero } from '@/components/PeriodParts';
+import { Advice, AreaList, PeriodHero, PeriodLock } from '@/components/PeriodParts';
 import { ScoreFace } from '@/components/ScoreFace';
 import { BackHeader, Button, Card, Screen, SectionTitle, Txt } from '@/components/ui';
 import { colors } from '@/constants/theme';
 import { track } from '@/lib/analytics';
+import { useDetailGate } from '@/lib/detailGate';
 import { levelFor, UNLOCKS } from '@/lib/growth';
 import { monthFortune, type DayScore } from '@/lib/period';
 import { useApp } from '@/lib/state';
@@ -15,6 +16,7 @@ import { useApp } from '@/lib/state';
 export default function MonthFortuneScreen() {
   const { ym } = useLocalSearchParams<{ ym?: string }>();
   const { me, saju, age, todayKey } = useApp();
+  const gate = useDetailGate('month_fortune');
   const [ty, tm] = todayKey.split('-').map(Number);
   // 달을 0부터 이어지는 번호로 다뤄요. 올해 1월부터 내년 12월까지 볼 수 있어요.
   const thisIdx = ty * 12 + tm - 1;
@@ -57,43 +59,49 @@ export default function MonthFortuneScreen() {
         <Arrow dir="next" disabled={idx >= max} onPress={() => setIdx(idx + 1)} />
       </View>
 
-      <PeriodHero label={`${f.ganji.korean}월(${f.ganji.hanja})`} score={f.score} weather={f.weather} keyword={f.keyword} summary={f.summary} stage={lv} />
+      <PeriodHero label={`${f.ganji.korean}월(${f.ganji.hanja})`} score={f.score} weather={f.weather} keyword={f.keyword} summary={gate.unlocked ? f.summary : undefined} stage={lv} />
 
-      <AreaList areas={f.areas} />
+      {!gate.unlocked ? (
+        <PeriodLock contents="이달의 풀이, 영역별 운세, 좋은 날과 조심할 날, 깊은 조언은" busy={gate.busy} onUnlock={gate.unlock} />
+      ) : (
+        <>
+          <AreaList areas={f.areas} />
 
-      <View style={{ gap: 12 }}>
-        <SectionTitle>좋은 날과 조심할 날</SectionTitle>
-        <DayCard title="기운이 좋은 날" tone="gold" days={f.best} showArea />
-        <DayCard title="천천히 갈 날" tone="danger" days={f.careful} />
-        {lv >= UNLOCKS.monthlyCalendar ? <Button title="월간 운세 달력 보기" kind="outline" small chevron onPress={() => router.push('/calendar')} /> : null}
-      </View>
+          <View style={{ gap: 12 }}>
+            <SectionTitle>좋은 날과 조심할 날</SectionTitle>
+            <DayCard title="기운이 좋은 날" tone="gold" days={f.best} showArea />
+            <DayCard title="천천히 갈 날" tone="danger" days={f.careful} />
+            {lv >= UNLOCKS.monthlyCalendar ? <Button title="월간 운세 달력 보기" kind="outline" small chevron onPress={() => router.push('/calendar')} /> : null}
+          </View>
 
-      <View style={{ gap: 12 }}>
-        <SectionTitle>주별 흐름</SectionTitle>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {f.weeks.map((w) => (
-            <View key={w.label} style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 10, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white }}>
-              <Txt size={12} color={colors.muted} numberOfLines={1}>
-                {w.label}
-              </Txt>
-              <ScoreFace score={w.score} size={26} />
-              <Txt size={16} weight="bold">
-                {w.score}
-              </Txt>
+          <View style={{ gap: 12 }}>
+            <SectionTitle>주별 흐름</SectionTitle>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {f.weeks.map((w) => (
+                <View key={w.label} style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 10, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white }}>
+                  <Txt size={12} color={colors.muted} numberOfLines={1}>
+                    {w.label}
+                  </Txt>
+                  <ScoreFace score={w.score} size={26} />
+                  <Txt size={16} weight="bold">
+                    {w.score}
+                  </Txt>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
-        <Card style={{ gap: 4 }}>
-          <Txt size={15} weight="bold">
-            나와의 궁합 · {f.relation.title}
-          </Txt>
-          <Txt size={14} color={colors.mutedDark}>
-            {f.relation.text}
-          </Txt>
-        </Card>
-      </View>
+            <Card style={{ gap: 4 }}>
+              <Txt size={15} weight="bold">
+                나와의 궁합 · {f.relation.title}
+              </Txt>
+              <Txt size={14} color={colors.mutedDark}>
+                {f.relation.text}
+              </Txt>
+            </Card>
+          </View>
 
-      <Advice text={f.advice} />
+          <Advice text={f.advice} />
+        </>
+      )}
       <Txt size={12} color={colors.muted}>
         사주의 달은 절기(매달 4~8일 무렵)에 바뀌어요. 이 화면은 그달 15일의 기운을 기준으로 봐요.
       </Txt>

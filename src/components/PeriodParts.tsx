@@ -7,7 +7,7 @@ import { featuredYear, yearTitle } from '@/lib/period';
 import { useApp } from '@/lib/state';
 import { Kkobok } from './Kkobok';
 import { ScoreFace } from './ScoreFace';
-import { Bar, Card, Chevron, SectionTitle, Txt } from './ui';
+import { Bar, Button, Card, Chevron, SectionTitle, Txt } from './ui';
 
 /** 홈의 신년운세·월운세 바로가기 */
 export function PeriodLinks() {
@@ -36,7 +36,7 @@ export function PeriodLinks() {
   );
 }
 
-export function PeriodHero({ label, score, weather, keyword, summary, stage }: { label: string; score: number; weather: string; keyword: string; summary: string; stage: number }) {
+export function PeriodHero({ label, score, weather, keyword, summary, stage }: { label: string; score: number; weather: string; keyword: string; summary?: string; stage: number }) {
   return (
     <Card tone="mint" style={{ borderRadius: 24, padding: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -62,9 +62,23 @@ export function PeriodHero({ label, score, weather, keyword, summary, stage }: {
       <Txt serif size={20}>
         키워드: {keyword}
       </Txt>
-      <Txt size={15} lh={24}>
-        {summary}
+      {summary ? (
+        <Txt size={15} lh={24}>
+          {summary}
+        </Txt>
+      ) : null}
+    </Card>
+  );
+}
+
+/** 광고를 보기 전 안내 카드. 오늘의 운세에서 이미 봤다면 나오지 않아요. */
+export function PeriodLock({ contents, busy, onUnlock }: { contents: string; busy: boolean; onUnlock: () => void }) {
+  return (
+    <Card tone="gold" style={{ alignItems: 'center', gap: 12 }}>
+      <Txt size={15} center>
+        {contents} 광고를 한 번 보면 열려요. 오늘은 오늘의 운세, 신년운세, 월운세를 모두 계속 볼 수 있어요.
       </Txt>
+      <Button title={busy ? '광고를 불러오는 중…' : '광고 보고 모두 열기'} kind="gold" chevron disabled={busy} onPress={onUnlock} style={{ alignSelf: 'stretch' }} />
     </Card>
   );
 }

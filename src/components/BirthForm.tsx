@@ -2,6 +2,7 @@ import { isValidSolarDate } from 'manseryeok';
 import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { colors, fonts } from '@/constants/theme';
+import { fromTimeText, toTimeText, typeHour, typeMinute, type TimeText } from '@/lib/birthTime';
 import { REGIONS, regionById } from '@/lib/regions';
 import type { BirthInput, Gender, Relation } from '@/lib/types';
 import { ExpandIcon, Toggle, Txt } from './ui';
@@ -20,8 +21,9 @@ export const emptyBirthForm = (): BirthFormValue => ({
     year: 0,
     month: 0,
     day: 0,
-    hour: 0,
-    minute: 0,
+    // -1 = 아직 적지 않음 (0시·0분과 구분)
+    hour: -1,
+    minute: -1,
     isLunar: false,
     isLeapMonth: false,
     timeUnknown: false,
@@ -36,7 +38,7 @@ export function validateBirthForm(v: BirthFormValue): string | null {
   if (!(year >= 1900 && year <= 2050)) return '태어난 해를 1900~2050 사이로 적어 주세요.';
   if (!(month >= 1 && month <= 12)) return '태어난 달을 확인해 주세요.';
   if (isLunar ? !(day >= 1 && day <= 30) : !isValidSolarDate(year, month, day)) return '태어난 날을 확인해 주세요.';
-  if (!timeUnknown && !(hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59)) return '태어난 시각을 확인해 주세요.';
+  if (!timeUnknown && !(hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59)) return '태어난 시와 분을 모두 적어 주세요. 모르면 ‘몰라요’를 눌러 주세요.';
   return null;
 }
 
@@ -111,6 +113,64 @@ function Label({ children }: { children: React.ReactNode }) {
     <Txt size={14} weight="bold">
       {children}
     </Txt>
+  );
+}
+
+function TimeField({ birth, onChange }: { birth: BirthInput; onChange: (patch: Partial<BirthInput>) => void }) {
+  const unknown = birth.timeUnknown;
+  const [text, setText] = useState<TimeText>(() => (unknown ? toTimeText(-1, -1) : toTimeText(birth.hour, birth.minute)));
+  const update = (next: TimeText) => {
+    setText(next);
+    onChange({ ...fromTimeText(next), timeUnknown: false });
+  };
+  const toggleUnknown = () => {
+    setText(toTimeText(-1, -1));
+    onChange(unknown ? { hour: -1, minute: -1, timeUnknown: false } : { hour: 0, minute: 0, timeUnknown: true });
+  };
+  const input = (label: string, value: string, placeholder: string, onText: (t: string) => void) => (
+    <TextInput
+      accessibilityLabel={label}
+      value={value}
+      onChangeText={onText}
+      onBlur={() => !unknown && setText(toTimeText(birth.hour, birth.minute))}
+      keyboardType="number-pad"
+      maxLength={2}
+      placeholder={placeholder}
+      placeholderTextColor="#A39C90"
+      style={[fieldStyle, { width: 60, textAlign: 'center' }]}
+    />
+  );
+  return (
+    <View style={{ gap: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Label>태어난 시각</Label>
+        <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: unknown }} hitSlop={10} onPress={toggleUnknown} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ width: 20, height: 20, borderRadius: 5, borderWidth: 2, borderColor: colors.pine, backgroundColor: unknown ? colors.pine : colors.white }} />
+          <Txt size={13} color={colors.muted}>
+            몰라요
+          </Txt>
+        </Pressable>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', opacity: unknown ? 0.45 : 1 }}>
+        <View style={{ width: 116 }}>
+          <Segmented
+            options={[
+              { v: 'am', label: '오전' },
+              { v: 'pm', label: '오후' },
+            ]}
+            value={text.pm ? 'pm' : 'am'}
+            onChange={(v) => update({ ...text, pm: v === 'pm' })}
+          />
+        </View>
+        {input('태어난 시', text.h, '7', (t) => update(typeHour(text, t)))}
+        <Txt>시</Txt>
+        {input('태어난 분', text.m, '30', (t) => update(typeMinute(text, t)))}
+        <Txt>분</Txt>
+      </View>
+      <Txt size={12} color={colors.muted}>
+        {unknown ? '시각을 몰라도 괜찮아요. 시주를 빼고 풀어 드려요.' : '밤 12시(자정)는 오전 12시, 낮 12시는 오후 12시예요. 정각이면 0분을 적어 주세요.'}
+      </Txt>
+    </View>
   );
 }
 
@@ -205,43 +265,7 @@ export function BirthForm({ value, onChange, mode }: { value: BirthFormValue; on
         )}
       </View>
 
-      <View style={{ gap: 6 }}>
-        <Label>태어난 시각</Label>
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-          <NumField label="태어난 시" value={b.timeUnknown ? 0 : b.hour} onChange={(n) => setB({ hour: n, timeUnknown: false })} placeholder="7" width={64} max={23} />
-          <Txt>시</Txt>
-          <NumField label="태어난 분" value={b.timeUnknown ? 0 : b.minute} onChange={(n) => setB({ minute: n, timeUnknown: false })} placeholder="30" width={64} max={59} />
-          <Txt>분</Txt>
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: b.timeUnknown }}
-            onPress={() => setB({ timeUnknown: !b.timeUnknown })}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
-              marginLeft: 'auto',
-            }}
-          >
-            <View
-              style={{
-                width: 20,
-                height: 20,
-                borderRadius: 5,
-                borderWidth: 2,
-                borderColor: colors.pine,
-                backgroundColor: b.timeUnknown ? colors.pine : colors.white,
-              }}
-            />
-            <Txt size={13} color={colors.muted}>
-              몰라요
-            </Txt>
-          </Pressable>
-        </View>
-        <Txt size={12} color={colors.muted}>
-          24시간제로 적어 주세요. 오후 3시는 15시예요.
-        </Txt>
-      </View>
+      <TimeField birth={b} onChange={setB} />
 
       <View style={{ gap: 6 }}>
         <Label>성별</Label>

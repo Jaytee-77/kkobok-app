@@ -65,7 +65,7 @@ export type AppData = {
   installReferrerChecked: boolean;
   lastLevelCelebrated: number;
   reviewAskedAt?: number;
-  /** 보상형 광고를 보고 '오늘의 운세 자세히 보기'를 연 날 (하루 한 번) */
+  /** 보상형 광고를 보고 자세한 운세(오늘·신년·월)를 연 날 (하루 한 번) */
   deepUnlockedDays?: string[];
   /** [테스트 전용 · 출시 전 삭제] 꼬복이 나이를 임의로 정할 때 */
   debugAge?: number | null;
