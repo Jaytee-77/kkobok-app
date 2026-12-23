@@ -9,7 +9,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TabBar } from '@/components/TabBar';
 import { colors } from '@/constants/theme';
 import { initAds } from '@/lib/ads';
@@ -21,6 +21,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 function Gate() {
   const { ready, me } = useApp();
   const path = usePathname();
+  const insets = useSafeAreaInsets();
   const [fontsLoaded] = useFonts({
     GowunBatang_700Bold,
     NotoSansKR_400Regular,
@@ -61,7 +62,8 @@ function Gate() {
   const showTabBar = Boolean(me) && path !== '/level-up';
   return (
     <View style={{ flex: 1, backgroundColor: colors.hanji }}>
-      <View style={{ flex: 1 }}>
+      {/* 첫 등록 화면엔 메뉴바가 없어서, 맨 아래 버튼이 폰의 내비게이션 바에 가리지 않게 그만큼 띄워요. */}
+      <View style={{ flex: 1, paddingBottom: me ? 0 : insets.bottom }}>
         <Stack
           screenOptions={{
             headerShown: false,

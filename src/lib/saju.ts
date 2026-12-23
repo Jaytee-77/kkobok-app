@@ -133,6 +133,12 @@ export function yearGanji(year: number) {
   return { stem: r.year.heavenlyStem, branch: r.year.earthlyBranch, korean: r.yearString, hanja: r.yearHanja };
 }
 
+/** 그달의 월주. 달은 절기(매달 5~8일 무렵)에 바뀌어서 15일 기준으로 봐요. */
+export function monthGanji(year: number, month: number) {
+  const r = calculateFourPillars({ year, month, day: 15, hour: 12, minute: 0 });
+  return { stem: r.month.heavenlyStem, branch: r.month.earthlyBranch, korean: r.monthString, hanja: r.monthHanja };
+}
+
 export function ageOn(p: Profile, date: Date) {
   const sd = solarBirthDate(p);
   let age = date.getFullYear() - sd.year;
@@ -148,4 +154,4 @@ export function formatMinutes(m: number) {
   return `${ap} ${h12}:${String(mm).padStart(2, '0')}`;
 }
 
-export { getTenGod, getHeavenlyStemElement, getEarthlyBranchElement };
+export { getTenGod, getBranchTenGod, getHeavenlyStemElement, getEarthlyBranchElement };

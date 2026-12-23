@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { AdBanner } from '@/components/AdBanner';
 import { Kkobok } from '@/components/Kkobok';
+import { PeriodLinks } from '@/components/PeriodParts';
 import { ScoreCompare, ScoreFace } from '@/components/ScoreFace';
 import { Bar, Button, Card, Chip, Screen, Txt } from '@/components/ui';
 import { colors } from '@/constants/theme';
@@ -172,6 +173,7 @@ export default function Home() {
           ) : null}
         </View>
       )}
+      <PeriodLinks />
       <View style={{ marginTop: 'auto' }}>
         <AdBanner />
       </View>

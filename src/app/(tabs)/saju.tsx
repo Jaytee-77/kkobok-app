@@ -4,11 +4,11 @@ import { Pressable, View } from 'react-native';
 import { Kkobok } from '@/components/Kkobok';
 import { Bar, Button, Card, Chevron, Chip, ExpandIcon, Screen, SectionTitle, Txt } from '@/components/ui';
 import { DAY_MASTER, GLOSSARY } from '@/content/daymaster';
-import { GOD_PROFILE } from '@/content/texts';
 import { colors, elementColors } from '@/constants/theme';
 import { levelFor, UNLOCKS } from '@/lib/growth';
+import { featuredYear, yearFortune, yearTitle } from '@/lib/period';
 import { regionById } from '@/lib/regions';
-import { ageOn, ELEMENTS, formatMinutes, getTenGod, yearGanji, type PillarView } from '@/lib/saju';
+import { ageOn, ELEMENTS, formatMinutes, type PillarView } from '@/lib/saju';
 import { useApp } from '@/lib/state';
 
 const ELEMENT_NAME: Record<string, string> = {
@@ -20,7 +20,7 @@ const ELEMENT_NAME: Record<string, string> = {
 };
 
 export default function MySaju() {
-  const { me, saju, age } = useApp();
+  const { me, saju, age, todayKey } = useApp();
   const [open, setOpen] = useState<number | null>(null);
   if (!me || !saju) return null;
   const b = me.birth;
@@ -31,9 +31,7 @@ export default function MySaju() {
   const least = ELEMENTS.filter((e) => counts[e] === Math.min(...ELEMENTS.map((x) => counts[x])));
   const curLuckIdx = saju.luck.reduce((acc, l, i) => (myAge >= l.age ? i : acc), -1);
   const luckWindow = saju.luck.slice(Math.max(0, curLuckIdx - 2), Math.max(0, curLuckIdx - 2) + 5);
-  const year = new Date().getFullYear();
-  const yg = yearGanji(year);
-  const yGod = getTenGod(saju.dayStem, yg.stem);
+  const yf = yearFortune(me.id, saju, featuredYear(todayKey));
   const dm = DAY_MASTER[saju.dayStem];
   const cols: { label: string; pv: PillarView | null; me?: boolean }[] = [
     { label: '시주', pv: saju.hour },
@@ -170,20 +168,37 @@ export default function MySaju() {
         </View>
       </View>
 
-      <Card tone="ink" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ flex: 1, gap: 4 }}>
-          <Txt size={13} weight="bold" color={colors.gold}>
-            {year} {yg.korean}년 · 올해의 운
-          </Txt>
-          <Txt serif size={19} color={colors.hanji}>
-            올해의 키워드: {GOD_PROFILE[yGod].keyword}
-          </Txt>
-          <Txt size={14} color="#E4DED2">
-            {GOD_PROFILE[yGod].basic[0]}
-          </Txt>
-        </View>
-        <Kkobok mood="happy" size={80} />
-      </Card>
+      <Pressable accessibilityRole="link" onPress={() => router.push('/year-fortune')}>
+        <Card tone="ink" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Txt size={13} weight="bold" color={colors.gold}>
+              {yearTitle(todayKey, yf.year)} · {yf.animal}
+            </Txt>
+            <Txt serif size={19} color={colors.hanji}>
+              키워드: {yf.keyword}
+            </Txt>
+            <Txt size={14} color="#E4DED2" numberOfLines={2}>
+              {yf.summary}
+            </Txt>
+          </View>
+          <Kkobok mood="happy" size={72} />
+          <Chevron color={colors.gold} />
+        </Card>
+      </Pressable>
+
+      <Pressable accessibilityRole="link" onPress={() => router.push('/month-fortune')}>
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Txt size={15} weight="bold">
+              {Number(todayKey.split('-')[1])}월 월운세
+            </Txt>
+            <Txt size={13} color={colors.muted}>
+              이번 달 영역별 운세와 좋은 날
+            </Txt>
+          </View>
+          <Chevron />
+        </Card>
+      </Pressable>
 
       <Pressable accessibilityRole="button" onPress={() => calendarOpen && router.push('/calendar')}>
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

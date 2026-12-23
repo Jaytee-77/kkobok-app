@@ -33,6 +33,8 @@ export async function setStatsEnabled(on: boolean) {
 export type EventName =
   | 'shell_open'
   | 'detail_view'
+  | 'year_view'
+  | 'month_view'
   | 'share_card'
   | 'compat_view'
   | 'person_add'

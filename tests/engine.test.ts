@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeSaju, formatMinutes } from '../src/lib/saju';
 import { dailyFortune, compatibility, hash, mood5, scoreHistory } from '../src/lib/fortune';
+import { featuredYear, monthFortune, yearFortune, yearTitle } from '../src/lib/period';
 import { pickLuckySlots } from '../src/lib/luckySlots';
 import { levelFor, nextLevel } from '../src/lib/growth';
 import type { Profile } from '../src/lib/types';
@@ -92,4 +93,41 @@ test('행운템 3칸: 색·음식·숫자, 모자라면 행운색으로 채우�
   assert.equal(new Set(noExtra.map((x) => x.product.id)).size, 3);
   assert.deepEqual(pickLuckySlots(feed, lucky, 'seed'), s); // 같은 날·같은 사람이면 같은 결과
   assert.deepEqual(pickLuckySlots(null, lucky, 'seed'), []);
+});
+
+test('신년운세: 2027년은 정미년 붉은 양의 해, 12달 점수가 월운세와 같음', () => {
+  const s = computeSaju(me, defaultSettings);
+  const y = yearFortune('id', s, 2027);
+  assert.equal(y.ganji.korean, '정미');
+  assert.equal(y.animal, '붉은 양의 해');
+  assert.equal(y.months.length, 12);
+  for (const m of y.months) assert.equal(monthFortune('id', s, 2027, m.month).score, m.score);
+  assert.deepEqual(yearFortune('id', s, 2027), y);
+  assert.equal(y.best.filter((b) => y.careful.some((c) => c.month === b.month)).length, 0);
+});
+
+test('월운세: 월주와 날짜별 점수가 오늘의 운세와 같음', () => {
+  const s = computeSaju(me, defaultSettings);
+  assert.equal(monthFortune('id', s, 2026, 12).ganji.korean, '경자');
+  assert.equal(monthFortune('id', s, 2027, 1).ganji.korean, '신축');
+  const feb = monthFortune('id', s, 2028, 2); // 윤년
+  assert.equal(feb.weeks[3].label, '22–29일');
+  for (const d of [...feb.best, ...feb.careful]) assert.equal(dailyFortune('id', s, new Date(2028, 1, d.day)).score, d.score);
+});
+
+test('신년운세 제목: 11월부터 다음 해', () => {
+  assert.equal(featuredYear('2026-12-23'), 2027);
+  assert.equal(featuredYear('2027-01-05'), 2027);
+  assert.equal(featuredYear('2027-10-31'), 2027);
+  assert.equal(yearTitle('2026-12-23', 2027), '2027 신년운세');
+  assert.equal(yearTitle('2026-12-23', 2026), '2026년 운세');
+  assert.equal(yearTitle('2027-07-01', 2027), '2027년 운세');
+});
+
+test('신년·월 운세 문장에 올해·이번 달이 남지 않음', () => {
+  for (let i = 0; i < 60; i++) {
+    const s = computeSaju({ ...me, birth: { ...me.birth, day: 1 + (i % 28), month: 1 + (i % 12) } }, defaultSettings);
+    const text = JSON.stringify([yearFortune(`p${i}`, s, 2027), monthFortune(`p${i}`, s, 2027, 1 + (i % 12))]);
+    assert.doesNotMatch(text, /올해|이번 달|이달|undefined|년는|년가 |년를/);
+  }
 });

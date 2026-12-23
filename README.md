@@ -78,6 +78,8 @@ src/
     level-up.tsx       성장 축하 모달
     share.tsx          공유 카드 (QR 초대 링크 포함)
     invite.tsx         친구 초대
+    year-fortune.tsx   신년운세 (12달 흐름, 상·하반기)
+    month-fortune.tsx  월운세 (좋은 날, 주별 흐름)
     calendar.tsx       월간 운세 달력 (Lv.4)
     person-edit.tsx    사람 추가·수정, 궁합
   components/          Kkobok(캐릭터 SVG), ui, 광고 배너, 행운템 카드, 생일 입력 폼
@@ -85,6 +87,7 @@ src/
   lib/
     saju.ts            사주 계산 (manseryeok, KASI 기준, 진태양시 보정)
     fortune.ts         오늘의 운세 엔진 (십성 + 육합·육충 + 결정적 노이즈)
+    period.ts          신년·월 운세 계산 (문장은 content/periodTexts.ts)
     growth.ts          꼬복이 10단계 성장과 해금
     notifications.ts   로컬 알림 30일치 미리 예약
     storage.ts         SecureStore / AsyncStorage
