@@ -24,8 +24,12 @@ jobs:
       - name: app-ads.txt 만들기 (애드몹 소유권 확인)
         run: node scripts/actions/app-ads.mjs
       - name: Cloudflare Pages에 올리기
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy feed --project-name=kkobok-feed --branch=main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          # 처음 한 번만 프로젝트가 만들어지고, 이미 있으면 이 줄은 그냥 넘어가요.
+          npx --yes wrangler@4 pages project create kkobok-feed --production-branch=main || true
+          npx --yes wrangler@4 pages deploy feed --project-name=kkobok-feed --branch=main --commit-dirty=true
+          # 실제 공개 주소 확인용 (kkobok-feed.pages.dev 가 아닐 수 있어요)
+          npx --yes wrangler@4 pages project list
