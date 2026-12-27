@@ -7,6 +7,7 @@ import { DAY_MASTER, GLOSSARY } from '@/content/daymaster';
 import { colors, elementColors } from '@/constants/theme';
 import { levelFor, UNLOCKS } from '@/lib/growth';
 import { featuredYear, yearFortune, yearTitle } from '@/lib/period';
+import { useMonthLink } from '@/components/PeriodParts';
 import { regionById } from '@/lib/regions';
 import { ageOn, ELEMENTS, formatMinutes, type PillarView } from '@/lib/saju';
 import { useApp } from '@/lib/state';
@@ -21,6 +22,7 @@ const ELEMENT_NAME: Record<string, string> = {
 
 export default function MySaju() {
   const { me, saju, age, todayKey } = useApp();
+  const monthLink = useMonthLink();
   const [open, setOpen] = useState<number | null>(null);
   if (!me || !saju) return null;
   const b = me.birth;
@@ -186,14 +188,14 @@ export default function MySaju() {
         </Card>
       </Pressable>
 
-      <Pressable accessibilityRole="link" onPress={() => router.push('/month-fortune')}>
+      <Pressable accessibilityRole="link" onPress={() => router.push(monthLink.href)}>
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <View style={{ flex: 1 }}>
             <Txt size={15} weight="bold">
-              {Number(todayKey.split('-')[1])}월 월운세
+              {monthLink.title}
             </Txt>
             <Txt size={13} color={colors.muted}>
-              이번 달 영역별 운세와 좋은 날
+              {monthLink.isNew ? '오늘 열렸어요! 가장 먼저 확인해 보세요' : '이번 달 영역별 운세와 좋은 날'}
             </Txt>
           </View>
           <Chevron />

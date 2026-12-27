@@ -1,9 +1,10 @@
+import { comebackCopy, eveningCopy, monthOpenCopy, morningCopy } from '../src/lib/pushCopy';
 import { fromTimeText, toTimeText, typeHour, typeMinute } from '../src/lib/birthTime';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeSaju, formatMinutes } from '../src/lib/saju';
 import { dailyFortune, compatibility, hash, mood5, scoreHistory } from '../src/lib/fortune';
-import { featuredYear, monthFortune, yearFortune, yearTitle } from '../src/lib/period';
+import { featuredYear, monthFortune, monthIndex, monthOpensOn, openMonthIndex, yearFortune, yearTitle } from '../src/lib/period';
 import { pickLuckySlots } from '../src/lib/luckySlots';
 import { levelFor, nextLevel } from '../src/lib/growth';
 import type { Profile } from '../src/lib/types';
@@ -146,4 +147,32 @@ test('태어난 시각 입력: 오전/오후, 자정·정오, 빈 칸과 0 구�
   assert.equal(toTimeText(7, 0).m, '00');
   assert.equal(typeHour({ ...blank, h: '2' }, '25').h, '2');
   for (let h = 0; h < 24; h++) assert.deepEqual(fromTimeText(toTimeText(h, 0)), { hour: h, minute: 0 });
+});
+
+test('월운세는 전달 말일에 열림', () => {
+  assert.equal(openMonthIndex('2026-12-27'), monthIndex(2026, 12));
+  assert.equal(openMonthIndex('2026-12-31'), monthIndex(2027, 1));
+  assert.equal(openMonthIndex('2027-02-27'), monthIndex(2027, 2));
+  assert.equal(openMonthIndex('2027-02-28'), monthIndex(2027, 3));
+  assert.equal(openMonthIndex('2028-02-28'), monthIndex(2028, 2)); // 윤년
+  assert.deepEqual(monthOpensOn(monthIndex(2027, 1), '2026-12-27'), { year: 2026, month: 12, day: 31, daysLeft: 4 });
+});
+
+test('알림 문구는 모두 운세도착!으로 시작', () => {
+  const ctx = { profileId: 'id', saju: computeSaju(me, defaultSettings), settings: defaultSettings, age: 2, bestMatchName: '엄마' };
+  const kinds = new Set<string>();
+  let prev = null as Parameters<typeof morningCopy>[3];
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(2026, 11, 27 + i);
+    const c = morningCopy(ctx, d, i, prev);
+    if (prev) assert.notEqual(c.kind, prev);
+    prev = c.kind;
+    kinds.add(c.kind);
+    for (const x of [c, eveningCopy(ctx, d)]) {
+      assert.ok(x.title.startsWith('운세도착! '));
+      assert.doesNotMatch(x.title + x.body, /undefined|엄마/);
+    }
+  }
+  assert.ok(kinds.size >= 4);
+  assert.ok(monthOpenCopy(1).title.startsWith('운세도착! 1월') && comebackCopy.title.startsWith('운세도착!'));
 });

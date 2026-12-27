@@ -37,9 +37,10 @@ function Gate() {
     initAds();
   }, []);
 
-  // 알림을 눌러 들어온 경우 → 등껍질 열기 화면
+  // 알림을 눌러 들어온 경우 → 등껍질 열기 또는 월운세 화면. 화면이 준비된 뒤에 옮겨야 앱이 꺼져 있었어도 제대로 열려요.
+  const appReady = ready && fontsLoaded;
   useEffect(() => {
-    if (Platform.OS === 'web') return;
+    if (Platform.OS === 'web' || !appReady) return;
     const go = (r: Notifications.NotificationResponse | null) => {
       if (!r) return;
       const data = r.notification.request.content.data as {
@@ -55,7 +56,7 @@ function Gate() {
       .catch(() => {});
     const sub = Notifications.addNotificationResponseReceivedListener(go);
     return () => sub.remove();
-  }, []);
+  }, [appReady]);
 
   if (!ready || !fontsLoaded) return null;
   // 처음 등록 중이거나 성장 축하 팝업일 때만 메뉴바를 숨겨요.

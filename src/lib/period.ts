@@ -174,3 +174,23 @@ export function yearTitle(todayKey: string, year: number) {
   const [y, m] = todayKey.split('-').map(Number);
   return (m >= 11 && year === y + 1) || (m <= 2 && year === y) ? `${year} 신년운세` : `${year}년 운세`;
 }
+
+/** 달을 이어지는 번호로 (연도×12 + 월−1) */
+export const monthIndex = (year: number, month: number) => year * 12 + month - 1;
+export const monthOfIndex = (idx: number) => ({ year: Math.floor(idx / 12), month: (idx % 12) + 1 });
+
+/** 지금 볼 수 있는 가장 늦은 달. 다음 달 월운세는 전달 말일에 열려요. */
+export function openMonthIndex(todayKey: string) {
+  const [y, m, d] = todayKey.split('-').map(Number);
+  const tomorrow = new Date(y, m - 1, d + 1);
+  return monthIndex(tomorrow.getFullYear(), tomorrow.getMonth() + 1);
+}
+
+/** 그달 월운세가 열리는 날(전달 말일)과 남은 날 수 */
+export function monthOpensOn(idx: number, todayKey: string) {
+  const { year, month } = monthOfIndex(idx);
+  const open = new Date(year, month - 1, 0);
+  const [y, m, d] = todayKey.split('-').map(Number);
+  const days = Math.round((Date.UTC(open.getFullYear(), open.getMonth(), open.getDate()) - Date.UTC(y, m - 1, d)) / 86400000);
+  return { year: open.getFullYear(), month: open.getMonth() + 1, day: open.getDate(), daysLeft: Math.max(0, days) };
+}

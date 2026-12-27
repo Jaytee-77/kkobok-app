@@ -79,7 +79,7 @@ export default function YearFortuneScreen() {
                 ))}
               </View>
               <Txt size={12} color={colors.muted} center>
-                달을 누르면 그달의 월운세로 이동해요 &gt;
+                자세한 월운세는 전달 말일에 하나씩 열려요. 달을 눌러 확인해 보세요 &gt;
               </Txt>
             </Card>
             <View style={{ flexDirection: 'row', gap: 10 }}>

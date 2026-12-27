@@ -136,6 +136,7 @@ export default function SettingsTab() {
             )
           }
         />
+        <Row title="월운세 공개 알림" sub="매달 말일 낮 12시, 다음 달 운세가 열릴 때" right={<Toggle value={settings.monthlyOn} label="월운세 공개 알림" onChange={(v) => updateSettings({ monthlyOn: v })} />} />
         <Row title="성장·기념일 알림" sub="레벨 업, 100일 같은 날" right={<Toggle value={settings.growthOn} label="성장·기념일 알림" onChange={(v) => updateSettings({ growthOn: v })} />} last />
       </Group>
 

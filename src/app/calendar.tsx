@@ -4,6 +4,7 @@ import { BackHeader, Card, Screen, Txt } from '@/components/ui';
 import { colors } from '@/constants/theme';
 import { dailyFortune, dateKey } from '@/lib/fortune';
 import { levelFor, UNLOCKS } from '@/lib/growth';
+import { monthIndex, openMonthIndex } from '@/lib/period';
 import { useApp } from '@/lib/state';
 
 // Lv.4 보상: 월간 운세 달력
@@ -32,6 +33,8 @@ export default function CalendarScreen() {
       </Screen>
     );
   }
+  // 다음 달은 월운세와 같은 날(전달 말일)에 열려요.
+  const canNext = monthIndex(first.getFullYear(), first.getMonth() + 1) < openMonthIndex(todayKey);
   const lead = first.getDay();
   const best = [...days].sort((a, b) => b.f.score - a.f.score).slice(0, 3);
 
@@ -50,7 +53,7 @@ export default function CalendarScreen() {
         <Txt serif size={22}>
           {first.getFullYear()}년 {first.getMonth() + 1}월
         </Txt>
-        <Pressable accessibilityRole="button" accessibilityLabel="다음 달" onPress={() => setOffset(offset + 1)} style={{ padding: 10 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="다음 달" accessibilityState={{ disabled: !canNext }} disabled={!canNext} onPress={() => setOffset(offset + 1)} style={{ padding: 10, opacity: canNext ? 1 : 0.3 }}>
           <Txt size={18}>›</Txt>
         </Pressable>
       </View>

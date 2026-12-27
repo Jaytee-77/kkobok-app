@@ -32,6 +32,8 @@ export type Settings = {
   morningMinute: number;
   eveningOn: boolean;
   growthOn: boolean;
+  /** 월운세가 열리는 날(전달 말일) 알림 */
+  monthlyOn: boolean;
   statsOn: boolean;
   widgetTheme: 'basic' | 'sprout' | 'gold';
   homeBg: 'basic' | 'mint' | 'palace';
@@ -46,6 +48,7 @@ export const defaultSettings: Settings = {
   morningMinute: 30,
   eveningOn: false,
   growthOn: true,
+  monthlyOn: true,
   statsOn: true,
   widgetTheme: 'basic',
   homeBg: 'basic',

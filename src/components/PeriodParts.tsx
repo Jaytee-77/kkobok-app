@@ -3,19 +3,26 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 import { colors } from '@/constants/theme';
 import { MOOD5_LABEL, mood5, type AreaResult } from '@/lib/fortune';
-import { featuredYear, yearTitle } from '@/lib/period';
+import { featuredYear, monthOfIndex, openMonthIndex, yearTitle } from '@/lib/period';
 import { useApp } from '@/lib/state';
 import { Kkobok } from './Kkobok';
 import { ScoreFace } from './ScoreFace';
 import { Bar, Button, Card, Chevron, SectionTitle, Txt } from './ui';
 
+/** 지금 볼 월운세. 말일에는 새로 열린 다음 달을 안내해요. */
+export function useMonthLink() {
+  const { todayKey } = useApp();
+  const { year, month } = monthOfIndex(openMonthIndex(todayKey));
+  return { title: `${month}월 월운세`, isNew: month !== Number(todayKey.split('-')[1]), href: `/month-fortune?ym=${year}-${month}` as const };
+}
+
 /** 홈의 신년운세·월운세 바로가기 */
 export function PeriodLinks() {
   const { todayKey } = useApp();
-  const month = Number(todayKey.split('-')[1]);
+  const m = useMonthLink();
   const items = [
     { title: yearTitle(todayKey, featuredYear(todayKey)), sub: '한 해 흐름과 좋은 달', href: '/year-fortune' as const, bg: colors.goldTint, border: colors.gold },
-    { title: `${month}월 월운세`, sub: '이번 달 흐름과 좋은 날', href: '/month-fortune' as const, bg: colors.mint, border: colors.celadon },
+    { title: m.title, sub: m.isNew ? '오늘 막 열렸어요!' : '이번 달 흐름과 좋은 날', href: m.href, bg: colors.mint, border: colors.celadon },
   ];
   return (
     <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>

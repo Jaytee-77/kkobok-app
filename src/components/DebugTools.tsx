@@ -6,12 +6,14 @@ import React, { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { colors } from '@/constants/theme';
 import { LEVELS, levelFor } from '@/lib/growth';
-import { requestNotificationPermission } from '@/lib/notifications';
+import { CHANNEL_ID, requestNotificationPermission } from '@/lib/notifications';
+import { monthOfIndex, openMonthIndex } from '@/lib/period';
+import { monthOpenCopy, morningCopy } from '@/lib/pushCopy';
 import { useApp } from '@/lib/state';
 import { Button, Txt } from './ui';
 
 export function DebugTools() {
-  const { age, data, todayKey, today, updateData } = useApp();
+  const { me, saju, settings, age, data, todayKey, updateData } = useApp();
   const [msg, setMsg] = useState<string | null>(null);
   const lv = levelFor(age).level;
 
@@ -23,20 +25,15 @@ export function DebugTools() {
       lastLevelCelebrated: Math.min(d.lastLevelCelebrated, level - 1),
     }));
 
-  const testNotification = async () => {
+  const testNotification = async (type: 'daily' | 'month') => {
     if (Platform.OS === 'web') return setMsg('웹에서는 알림을 보낼 수 없어요.');
+    if (!me || !saju) return;
     if (!(await requestNotificationPermission())) return setMsg('알림 권한을 허용해 주세요.');
+    const { year, month } = monthOfIndex(openMonthIndex(todayKey));
+    const copy = type === 'month' ? monthOpenCopy(month) : morningCopy({ profileId: me.id, saju, settings, age }, new Date(), 0, null);
     await Notifications.scheduleNotificationAsync({
-      content: {
-        title: '꼬복이가 등껍질을 들고 왔어요 🐢',
-        body: today ? `${today.hint.replace('오늘은 ', '')}… 무슨 일일까요?` : '오늘의 운세를 확인해 보세요',
-        data: { route: '/', kind: 'test' },
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-        seconds: 60,
-        channelId: 'daily',
-      },
+      content: { title: copy.title, body: copy.body, color: colors.pine, data: { route: type === 'month' ? `/month-fortune?ym=${year}-${month}` : '/', kind: 'test' } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 60, channelId: CHANNEL_ID },
     });
     setMsg('1분 뒤에 알림이 와요. 앱을 닫고 기다려 보세요.');
   };
@@ -85,7 +82,8 @@ export function DebugTools() {
           })}
         </View>
         <Button title="실제 나이로 되돌리기" kind="outline" small onPress={() => updateData((d) => ({ ...d, debugAge: null }))} />
-        <Button title="1분 뒤 테스트 알림 받기" kind="outline" small onPress={testNotification} />
+        <Button title="1분 뒤 오늘의 운세 알림 받기" kind="outline" small onPress={() => testNotification('daily')} />
+        <Button title="1분 뒤 월운세 공개 알림 받기" kind="outline" small onPress={() => testNotification('month')} />
         <Button
           title="오늘 등껍질·광고 열람 초기화"
           kind="outline"
